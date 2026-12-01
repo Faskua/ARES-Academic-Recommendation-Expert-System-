@@ -3,7 +3,7 @@
 Sistema experto en Prolog para recomendar asignaturas y planificar el avance académico de estudiantes de Ciencias de la Computación.
 
 - **Plan base:** FaMAF–UNC, 29 espacios curriculares (`PlanEstudio.md`).
-- **Estado:** Proyecto completo (fases 0–5); 151 pruebas PLUnit en verde.
+- **Estado:** Proyecto completo (fases 0–5); 177 pruebas PLUnit en verde; CLI e interfaz web.
 - **Roadmap:** documento local de trabajo (no versionado).
 
 ## Requisitos
@@ -167,6 +167,28 @@ El menú también puede guardar y cargar perfiles como hechos Prolog en `datos/`
 
 `datos/` no se versiona: son perfiles de trabajo del usuario.
 
+## Interfaz web
+
+Además de la CLI hay una interfaz web minimalista de una sola página:
+
+```powershell
+swipl web.pl           # http://localhost:8080
+swipl web.pl 8090      # puerto alternativo
+```
+
+El formulario permite elegir perfil y consulta; el resultado se muestra al lado. Las consultas son `perfil`, `avance`, `recomendacion`, `optativas`, `explicacion`, `alertas`, `whatif` y `plan`. La opción `plan` (plan completo hasta el egreso) solo está en la web.
+
+Los escenarios *what-if* se escriben igual que en la CLI, terminados en punto:
+
+```
+max_creditos(20).
+[max_creditos(25), aprobar(md2)].
+```
+
+El estado se pasa por query string, por ejemplo `/?perfil=carla&accion=whatif&escenario=max_creditos(20)`. Los términos se validan contra una lista blanca: no se ejecuta código arbitrario. `guardar` y `cargar` no están disponibles en la web para no mutar los perfiles globales.
+
+Para detener el servidor: **Ctrl+C**.
+
 ## Pruebas
 
 ```powershell
@@ -179,7 +201,8 @@ y ejecuta la suite PLUnit.
 ## Estructura
 
 ```
-main.pl            Punto de entrada de la interfaz.
+main.pl            Punto de entrada de la CLI.
+web.pl             Punto de entrada de la interfaz web.
 load.pl            Carga la base de conocimiento y los módulos de core/.
 run_tests.pl       Ejecuta todas las pruebas PLUnit.
 kb/
@@ -199,11 +222,12 @@ core/
   what_if.pl       Simulación de escenarios y comparación de planes.
   riesgo.pl        Alertas, cuellos de botella y fecha de egreso.
 ui/
-  menu.pl          Menú interactivo.
+  menu.pl          Menú interactivo de la CLI.
+  web.pl           Servidor HTTP, vistas HTML y CSS embebido.
   formato.pl       Tablas y textos de salida.
   persistencia.pl  Guardar y cargar perfiles en datos/.
-tests/             Pruebas PLUnit (fases 1–5).
-docs/              Informe, guion de exposición y diapositivas.
+tests/             Pruebas PLUnit (fases 1–6).
+docs/              Informe, guion, diapositivas y guía de archivos.
 ```
 
 ## Nota de instalación

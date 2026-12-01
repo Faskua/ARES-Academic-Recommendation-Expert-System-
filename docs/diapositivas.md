@@ -194,7 +194,7 @@ Carla: 14 alertas.
 
 ## 11. Pruebas y resultados
 
-**151 pruebas PLUnit en verde.**
+**177 pruebas PLUnit en verde.**
 
 | Área | Pruebas |
 |---|---:|
@@ -216,6 +216,7 @@ Validación del grafo: **0 errores**.
 
 - Prolog expresa naturalmente reglas, relaciones y alternativas.
 - La separación `kb/` · `core/` · `ui/` hace el sistema testeable y explicable.
+- La misma lógica se expone en dos interfaces: CLI (`swipl main.pl`) y web (`swipl web.pl`).
 - El valor está en el conjunto: recomendación, plan, escenarios y alertas.
 - Con datos oficiales, el mismo motor puede usarse en producción.
 

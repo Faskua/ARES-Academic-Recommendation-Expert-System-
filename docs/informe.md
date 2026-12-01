@@ -5,7 +5,7 @@ Sistema experto en Prolog para recomendar asignaturas y planificar el avance aca
 
 - **Plan base:** FaMAF–UNC, 29 espacios curriculares (`PlanEstudio.md`).
 - **Implementación:** SWI-Prolog 10.1.20.
-- **Estado:** fases 0 a 4 completas; 151 pruebas PLUnit en verde.
+- **Estado:** proyecto completo (fases 0 a 5); 177 pruebas PLUnit en verde.
 - **Fecha:** noviembre de 2026.
 
 ---
@@ -46,14 +46,14 @@ Construir un sistema experto que responda, para un estudiante concreto:
 - Tres perfiles de demostración con situaciones distintas.
 - Catálogo simulado de 15 optativas.
 - Recomendación, explicaciones, planificación, *what-if* y alertas.
-- CLI interactiva y persistencia de perfiles en archivos Prolog.
+- CLI interactiva, interfaz web minimalista y persistencia de perfiles en archivos Prolog.
 
 **Excluido:**
 
 - Inscripción real, fechas de exámenes y calendario administrativo.
 - Historial académico real o integración con sistemas de la facultad.
 - Notas parciales, correlatividades oficiales detalladas y cupos reales.
-- Interfaz web o aplicación móvil.
+- Aplicación móvil y autenticación de usuarios.
 
 ---
 
@@ -78,19 +78,19 @@ Los supuestos están explicitados porque afectan las conclusiones del sistema.
 ### 4.1 Capas
 
 ```
-main.pl
-  └── ui/menu.pl ──────────────► ui/formato.pl
-        │                        ui/persistencia.pl ──► datos/perfil_*.pl
-        ▼
-      core/ (motor)
-        │
-        ▼
-      kb/ (base de conocimiento)
+main.pl ──► ui/menu.pl ──┐
+web.pl  ──► ui/web.pl ───┼──► ui/formato.pl
+                         │    ui/persistencia.pl ──► datos/perfil_*.pl
+                         ▼
+                      core/ (motor)
+                         │
+                         ▼
+                      kb/ (base de conocimiento)
 ```
 
 - **`kb/`**: hechos del dominio. Sin lógica de decisión.
 - **`core/`**: reglas, inferencia y planificación. Sin entrada/salida interactiva.
-- **`ui/`**: menú, formato y persistencia.
+- **`ui/`**: menú, interfaz web, formato y persistencia.
 - **`tests/`**: suite PLUnit descubierta por `run_tests.pl`.
 
 La separación permite probar el motor sin pasar por el menú y reutilizar los módulos desde consultas directas.
@@ -114,6 +114,7 @@ La separación permite probar el motor sin pasar por el menú y reutilizar los m
 | `what_if` | `core/what_if.pl` | Simulación y comparación de escenarios | `simular/3`, `comparar_planes/3` |
 | `riesgo` | `core/riesgo.pl` | Fecha de egreso y alertas | `alertas/2`, `cuello_botella/1`, `fecha_egreso/2` |
 | `menu` | `ui/menu.pl` | CLI interactiva | `menu/0`, `opciones/1`, `ejecutar/1` |
+| `web` | `ui/web.pl` | Servidor HTTP y vistas HTML | `servidor/1`, `vista/5`, `parse_escenario/2` |
 | `formato` | `ui/formato.pl` | Tablas y valores formateados | `tabla/3`, `porcentaje/2`, `lista/2` |
 | `persistencia` | `ui/persistencia.pl` | Guardar y cargar perfiles | `guardar/1`, `cargar/1`, `listar/1` |
 
@@ -345,6 +346,25 @@ El menú (`ui/menu.pl`) ofrece:
 
 La persistencia guarda hechos Prolog legibles en `datos/perfil_<nombre>.pl`. `datos/` está ignorado por Git: son archivos de trabajo del usuario. En Windows, el borrado reintenta para tolerar bloqueos transitorios del antivirus o del indexador.
 
+### 7.1 Interfaz web
+
+`web.pl` levanta un servidor HTTP con `library(http/http_server)`:
+
+```powershell
+swipl web.pl           # http://localhost:8080
+swipl web.pl 8090      # puerto alternativo
+```
+
+Es una página única con un formulario a la izquierda y el resultado a la derecha. Las acciones son: `perfil`, `avance`, `recomendacion`, `optativas`, `explicacion`, `alertas`, `whatif` y `plan` (esta última solo en la web). Se pasan por query string:
+
+```
+/?perfil=carla&accion=whatif&escenario=max_creditos(20)
+```
+
+El módulo `ui/web.pl` no contiene lógica de negocio: llama a los mismos predicados de `core/` que la CLI. Las vistas devuelven términos HTML puros (`vista/5`), por lo que se prueban sin levantar el servidor. El CSS está embebido, sin archivos externos ni CDN.
+
+El escenario *what-if* se parsea con `read_term_from_atom/3` y se valida contra una lista blanca de functores; los términos peligrosos o mal formados se rechazan antes de llegar al motor. `guardar` y `cargar` no se exponen en la web porque `cargar/1` mutaría los hechos globales de `perfiles` para todos los visitantes.
+
 ---
 
 ## 8. Pruebas
@@ -359,7 +379,7 @@ swipl run_tests.pl
 
 ### 8.2 Cobertura
 
-**151 pruebas en verde**, sin warnings:
+**177 pruebas en verde**, sin warnings:
 
 | Unidad | Pruebas |
 |---|---:|
@@ -377,7 +397,8 @@ swipl run_tests.pl
 | `selector_optativas` | 16 |
 | `trabajo_especial` | 6 |
 | `what_if` | 10 |
-| **Total** | **151** |
+| `web` | 26 |
+| **Total** | **177** |
 
 Las pruebas cubren:
 
@@ -387,7 +408,8 @@ Las pruebas cubren:
 - planes completos, tope de créditos, prerrequisitos y Trabajo Especial;
 - *what-if* sin mutar el perfil original y comparación de escenarios;
 - alertas, cuellos de botella y fecha de egreso;
-- formato de tablas y persistencia.
+- formato de tablas y persistencia;
+- vistas HTML, parser de escenarios y rechazo de términos no permitidos.
 
 ### 8.3 Hallazgo durante el cierre
 
@@ -396,7 +418,7 @@ Al revisar la suite se detectaron dos defectos de las propias pruebas:
 1. un `\\+` en `tests/test_optativas.pl` que impedía registrar una prueba;
 2. un conflicto de importación en `tests/test_formato.pl` entre `plan:creditos/2` y `formato:creditos/2`.
 
-Ambos se corrigieron. La suite pasó de 150 a **151 pruebas**, ahora sin errores de carga ni advertencias.
+Ambos se corrigieron. La suite pasó de 150 a 151 pruebas, ahora sin errores de carga ni advertencias. Con la incorporación de la interfaz web se sumaron 26 pruebas más, hasta las **177 actuales**.
 
 ---
 
@@ -500,7 +522,7 @@ El sistema muestra el costo de bajar la carga: MD II se posterga de 3-1 a 5-1 y 
 - Optimizar el planificador con búsqueda best-first o programación dinámica.
 - Agregar más perfiles y validar con datos reales.
 - Exportar el plan a CSV o PDF.
-- Integrar el motor en una interfaz web.
+- Ampliar la interfaz web con edición de perfiles y autenticación.
 
 ---
 
@@ -515,7 +537,7 @@ El valor principal no está en una única recomendación, sino en el conjunto:
 - una comparación de escenarios,
 - y alertas que anticipan problemas.
 
-La suite de 151 pruebas y la validación del grafo dan una base sólida para defender el diseño y para extenderlo con datos oficiales.
+La suite de 177 pruebas, la validación del grafo y las dos interfaces (CLI y web) dan una base sólida para defender el diseño y para extenderlo con datos oficiales.
 
 ---
 
@@ -537,6 +559,9 @@ swipl load.pl
 
 # Ejecutar la CLI
 swipl main.pl
+
+# Ejecutar la interfaz web (http://localhost:8080)
+swipl web.pl
 
 # Ejecutar la suite
 swipl run_tests.pl

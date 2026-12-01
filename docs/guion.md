@@ -14,7 +14,7 @@
    swipl run_tests.pl
    ```
 
-   Debe terminar con `All 151 tests passed`.
+   Debe terminar con `All 177 tests passed`.
 
 3. Abrir la CLI con fuente grande:
 
@@ -242,12 +242,14 @@ Escenario: [max_creditos(25), aprobar(md2)].
 **Mostrar la terminal con la suite:**
 
 ```text
-% All 151 tests passed
+% All 177 tests passed
 ```
 
 **Decir:**
 
-> El sistema está cubierto por 151 pruebas: elegibilidad, puntajes, planes, *what-if*, alertas, formato y persistencia. La validación del grafo detecta ciclos y referencias inválidas.
+> El sistema está cubierto por 177 pruebas: elegibilidad, puntajes, planes, *what-if*, alertas, formato, persistencia e interfaz web. La validación del grafo detecta ciclos y referencias inválidas.
+>
+> Todo lo que se vio por terminal también está disponible en una interfaz web minimalista: `swipl web.pl` y `http://localhost:8080`. La web usa los mismos módulos de `core/`, así que no hay dos motores distintos.
 >
 > ARES no reemplaza al estudiante: le da una recomendación explicable, un plan y una forma de comparar decisiones.
 
@@ -302,7 +304,7 @@ No. Es greedy con retroceso sobre la optativa y un límite de períodos. Busca u
 Se usa *what-if*: se clona el perfil, se aplica el cambio, se planifica y se compara. El perfil original queda intacto.
 
 **¿Cómo se prueba?**
-Con 151 pruebas PLUnit, más la validación del grafo. Los casos incluyen los tres perfiles, escenarios y condiciones de borde.
+Con 177 pruebas PLUnit, más la validación del grafo. Los casos incluyen los tres perfiles, escenarios y condiciones de borde.
 
 **¿Se puede usar con datos reales?**
 Sí, reemplazando el plan y el catálogo de optativas. La arquitectura separa conocimiento de inferencia para facilitarlo.
