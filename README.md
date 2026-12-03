@@ -3,7 +3,7 @@
 Sistema experto en Prolog para recomendar asignaturas y planificar el avance académico de estudiantes de Ciencias de la Computación.
 
 - **Plan base:** FaMAF–UNC, 29 espacios curriculares (`PlanEstudio.md`).
-- **Estado:** Proyecto completo (fases 0–5); 177 pruebas PLUnit en verde; CLI e interfaz web.
+- **Estado:** Proyecto completo (fases 0–5); 160 pruebas PLUnit en verde; CLI e interfaz web.
 - **Roadmap:** documento local de trabajo (no versionado).
 
 ## Requisitos
@@ -47,7 +47,6 @@ cargar cada módulo por separado:
 ?- use_module('core/optativas.pl').
 ?- use_module('core/trabajo_especial.pl').
 ?- use_module('core/planificador.pl').
-?- use_module('core/what_if.pl').
 ?- use_module('core/riesgo.pl').
 ```
 
@@ -85,18 +84,14 @@ Consultas de ejemplo:
 ?- explicaciones:por_que(adrian, aed2, Razones).
 ?- explicaciones:explicar(adrian, aed2, Texto).
 
-% Par de optativas recomendado y área del Trabajo Especial
-?- selector_optativas:recomendar_par(ana, Par).
+% Optativas recomendadas para los 9 períodos y área del Trabajo Especial
+?- selector_optativas:periodos_carrera(Periodos).
+?- selector_optativas:recomendar_semestres(ana, Recomendaciones).
 ?- trabajo_especial:area_trabajo_especial(ana, Area).
 
 % Plan multsemestre hasta el egreso y carga de un cuatrimestre
 ?- planificador:plan_hasta_egreso(ana, Plan).
 ?- planificador:plan_cuatrimestre(ana, 5-1, Cursos).
-
-% Escenarios hipotéticos sin tocar el perfil original
-?- what_if:simular(carla, max_creditos(20), Plan).
-?- what_if:simular(adrian, [max_creditos(25), aprobar(md2)], Plan).
-?- what_if:comparar_planes(carla, max_creditos(20), Comparacion).
 
 % Alertas, cuellos de botella y fecha estimada de egreso
 ?- riesgo:alertas(adrian, Alertas).
@@ -104,28 +99,17 @@ Consultas de ejemplo:
 ?- riesgo:fecha_egreso(ana, Fecha).
 ```
 
-Un escenario es un cambio o una lista de cambios:
-
-| Cambio | Efecto |
-|---|---|
-| `max_creditos(N)` | Cambia el tope de créditos |
-| `promedio(N)` | Cambia el promedio |
-| `anio_actual(N)` / `cuatrimestre_actual(N)` | Reposiciona el avance |
-| `aprobar(C)` / `desaprobar(C)` | Agrega o quita una aprobada |
-| `cursar(C)` / `recursar(C)` | Marca la materia como en curso o recursada |
-| `postergar(C)` | Quita `C` del estado (no aprobada ni en curso) |
-| `interes(A)` / `agregar_interes(A)` / `sin_interes(A)` | Ajusta intereses |
-
-`simular/3` clona el perfil en un átomo temporal, aplica los cambios, planifica y borra el clon. El perfil original queda intacto.
-
-`comparar_planes/3` devuelve:
+`recomendar_semestres/2` devuelve siempre 9 entradas, una por período con
+cupo de optativa (`1-2` a `5-2`). Cada entrada tiene la forma:
 
 ```prolog
-comparacion(PlanBase, PlanAlternativo,
-            duracion(PeriodosBase, PeriodosAlternativo),
-            diferencia(Diferencia),
-            materias_afectadas([...])).
+optativa_periodo(5, 1, 'IA-01', 20, [recomendada]).
+optativa_periodo(1, 2, 'SW-04', 0, [cursada]).
 ```
+
+El estado `cursada` indica una optativa que el perfil ya aprobó; `recomendada`
+es la mejor candidata nueva para ese período. Si un período no tuviera
+candidatas, el código sería `sin_optativa`.
 
 Las alertas son:
 
@@ -144,19 +128,8 @@ swipl main.pl
 ```
 
 El menú permite ver el perfil, el avance, la recomendación del cuatrimestre,
-el par de optativas, la explicación de una materia, las alertas de riesgo con
-la fecha estimada de egreso y la comparación de un escenario *what-if*.
-
-En la opción `whatif` el escenario se escribe como término Prolog terminado en
-punto, por ejemplo:
-
-```prolog
-max_creditos(20).
-[max_creditos(25), aprobar(md2)].
-```
-
-La salida muestra el egreso base y el alternativo, la diferencia en períodos y
-una tabla con las materias afectadas.
+las optativas recomendadas para los 9 períodos, la explicación de una materia
+y las alertas de riesgo con la fecha estimada de egreso.
 
 El menú también puede guardar y cargar perfiles como hechos Prolog en `datos/`:
 
@@ -176,16 +149,9 @@ swipl web.pl           # http://localhost:8080
 swipl web.pl 8090      # puerto alternativo
 ```
 
-El formulario permite elegir perfil y consulta; el resultado se muestra al lado. Las consultas son `perfil`, `avance`, `recomendacion`, `optativas`, `explicacion`, `alertas`, `whatif` y `plan`. La opción `plan` (plan completo hasta el egreso) solo está en la web.
+El formulario permite elegir perfil y consulta; el resultado se muestra al lado. Las consultas son `perfil`, `avance`, `recomendacion`, `optativas`, `explicacion`, `alertas` y `plan`. La opción `plan` (plan completo hasta el egreso) solo está en la web.
 
-Los escenarios *what-if* se escriben igual que en la CLI, terminados en punto:
-
-```
-max_creditos(20).
-[max_creditos(25), aprobar(md2)].
-```
-
-El estado se pasa por query string, por ejemplo `/?perfil=carla&accion=whatif&escenario=max_creditos(20)`. Los términos se validan contra una lista blanca: no se ejecuta código arbitrario. `guardar` y `cargar` no están disponibles en la web para no mutar los perfiles globales.
+El estado se pasa por query string, por ejemplo `/?perfil=carla&accion=optativas`. `guardar` y `cargar` no están disponibles en la web para no mutar los perfiles globales.
 
 Para detener el servidor: **Ctrl+C**.
 
@@ -207,7 +173,7 @@ load.pl            Carga la base de conocimiento y los módulos de core/.
 run_tests.pl       Ejecuta todas las pruebas PLUnit.
 kb/
   plan.pl          Plan de estudios, correlatividades y predicados derivados.
-  optativas.pl     Catálogo de 15 optativas con oferta y prerrequisitos.
+  optativas.pl     Catálogo de 27 optativas con oferta y prerrequisitos.
   perfiles.pl      Perfiles de Ana, Adrian y Carla.
 core/
   grafo.pl         Cierre transitivo, desbloqueo y validación del plan.
@@ -216,10 +182,9 @@ core/
   puntuacion.pl    Reglas de puntuación de materias (roadmap 8.2).
   recomendador.pl  Ranking y selección respetando la carga máxima.
   explicaciones.pl Razones y texto de cada recomendación.
-  optativas.pl     Selección del par de optativas (módulo selector_optativas).
+  optativas.pl     Recomendación de una optativa por período (selector_optativas).
   trabajo_especial.pl Área sugerida para el Trabajo Especial.
   planificador.pl  Plan multsemestre hasta el egreso.
-  what_if.pl       Simulación de escenarios y comparación de planes.
   riesgo.pl        Alertas, cuellos de botella y fecha de egreso.
 ui/
   menu.pl          Menú interactivo de la CLI.

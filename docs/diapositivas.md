@@ -28,7 +28,7 @@ Un estudiante sabe qué aprobó, pero no siempre sabe:
 - con qué carga;
 - qué optativas elegir;
 - cuándo va a egresar;
-- qué pasa si cambia de planes.
+- cómo se reparten las optativas entre períodos.
 
 **Idea:** el plan es fijo; la trayectoria no.
 
@@ -42,9 +42,9 @@ ARES responde cinco preguntas:
 2. ¿Qué me conviene priorizar?
 3. ¿Qué optativas y qué Trabajo Especial?
 4. ¿Cuándo egreso y qué riesgos tengo?
-5. ¿Qué pasa si cambio algo?
+5. ¿Qué optativa conviene en cada uno de los 9 períodos?
 
-**Salida:** recomendación + explicación + plan + comparación + alertas.
+**Salida:** recomendación + explicación + plan + optativas por período + alertas.
 
 ---
 
@@ -76,9 +76,10 @@ main.pl
 | Asignaturas | 27 |
 | Obligatorias | 25 |
 | Correlatividades | 24 |
-| Optativas simuladas | 15 |
-| Créditos totales | 282 |
-| Cursos en el grafo | 42 |
+| Optativas simuladas | 27 |
+| Cupos de optativas | 9 |
+| Créditos totales | 352 |
+| Cursos en el grafo | 54 |
 
 Cada materia registra año, cuatrimestre, créditos, horas, área y dificultad.
 
@@ -112,7 +113,7 @@ Cada materia registra año, cuatrimestre, créditos, horas, área y dificultad.
 
 ```
 adrian/aed2 = 90
-  +40 desbloquea 20 materias
+  +40 desbloquea 21 materias
   +20 materia nominal
   +15 requisito de ia
   −15 dificultad 4 con promedio 6.5
@@ -133,15 +134,15 @@ Selección greedy que se repuntúa con los créditos ya comprometidos.
 
 ## 8. Optativas y Trabajo Especial
 
-Reglas del par:
+Una optativa por período, de `1-2` a `5-2` (9 cupos):
 
-- +15 por afinidad;
+- +15 por afinidad con los intereses;
 - −10 por dificultad alta con promedio bajo;
-- +10 por composición según objetivo;
-- +10 por cadena de prerrequisitos;
-- −15 por dificultad total alta.
+- +10 por continuar una cadena;
+- +5 por habilitar una optativa posterior;
+- la elegida queda disponible para los períodos siguientes.
 
-Ana → `['IA-01', 'IA-03']` (40 puntos)  
+Ana → 7 cursadas + `IA-01` → `IA-02`
 Área del Trabajo Especial → **IA**
 
 **El sistema no elige solo materias: elige una dirección.**
@@ -163,50 +164,52 @@ Cada período:
 3. agrega como máximo una optativa;
 4. avanza de cuatrimestre.
 
-La optativa es un punto de retroceso. Límite: 24 períodos.
+La optativa es un punto de retroceso. Límite: 30 períodos.
 
 | Perfil | Egreso |
 |---|---|
 | Ana | 5-2 |
-| Adrian | 7-1 |
-| Carla | 7-1 |
+| Adrian | 9-1 |
+| Carla | 9-1 |
 
 ---
 
-## 10. What-if y alertas
-
-**What-if:** clona el perfil con `gensym/2`, aplica el escenario, planifica y limpia con `setup_call_cleanup/3`.
+## 10. Optativas por período y alertas
 
 ```
-Comparacion para carla: max_creditos(20)
-Egreso: base 7-1 → alternativo 7-2
-Diferencia: +1 período
-Afectadas: md2, lfc, redes, ingles, SW-01/02/03
+Periodo  Optativa  Estado
+1-2      SW-04     cursada
+...
+5-1      IA-01     recomendada
+5-2      IA-02     recomendada
 ```
+
+La recomendación cubre los 9 cupos y respeta oferta, prerrequisitos y cadenas.
 
 **Alertas:** cuello de botella, materia crítica, sobrecarga, riesgo de atraso, conflicto de oferta.
 
-Ana: sin alertas.  
-Adrian: 13 alertas.  
-Carla: 14 alertas.
+Ana: sin alertas.
+Adrian: 15 alertas.
+Carla: 15 alertas.
 
 ---
 
 ## 11. Pruebas y resultados
 
-**177 pruebas PLUnit en verde.**
+**160 pruebas PLUnit en verde.**
 
 | Área | Pruebas |
 |---|---:|
 | Puntuación | 24 |
 | Optativas | 16 |
-| Avance / elegibilidad | 28 |
+| Avance / elegibilidad | 31 |
 | Grafo | 11 |
 | Planificador | 9 |
-| What-if / riesgo | 23 |
-| Resto | 40 |
+| Riesgo | 14 |
+| Resto | 55 |
+| **Total** | **160** |
 
-Validación del grafo: **0 errores**.
+Validación del grafo: **0 errores** sobre 54 cursos.
 
 **Hallazgo:** dos defectos en las pruebas se detectaron y corrigieron durante el cierre.
 
@@ -217,7 +220,7 @@ Validación del grafo: **0 errores**.
 - Prolog expresa naturalmente reglas, relaciones y alternativas.
 - La separación `kb/` · `core/` · `ui/` hace el sistema testeable y explicable.
 - La misma lógica se expone en dos interfaces: CLI (`swipl main.pl`) y web (`swipl web.pl`).
-- El valor está en el conjunto: recomendación, plan, escenarios y alertas.
+- El valor está en el conjunto: recomendación, plan, optativas por período y alertas.
 - Con datos oficiales, el mismo motor puede usarse en producción.
 
 **El plan es fijo. La trayectoria se decide.**
@@ -230,20 +233,19 @@ Validación del grafo: **0 errores**.
 
 ```text
 Opcion: perfil.          → ana
-Opcion: avance.          → 85.82 %
+Opcion: avance.          → 88.64 %
 Opcion: recomendacion.   → is2
 Opcion: explicacion.     → is2
-Opcion: optativas.       → IA-01, IA-03
+Opcion: optativas.       → SW-04 … IA-01, IA-02
 Opcion: alertas.         → adrian
-Opcion: whatif.          → carla, max_creditos(20)
 ```
 
 Respaldo:
 
 ```prolog
+?- selector_optativas:recomendar_semestres(ana, R).
 ?- planificador:plan_hasta_egreso(ana, P).
 ?- riesgo:alertas(adrian, A).
-?- what_if:comparar_planes(carla, max_creditos(20), C).
 ```
 
 ---
@@ -253,5 +255,5 @@ Respaldo:
 - “El plan es fijo; la trayectoria no.”
 - “La recomendación es local; el plan es global.”
 - “La explicación sale del mismo puntaje.”
-- “Bajar la carga tiene un costo: el sistema lo muestra.”
-- “No alcanza con recomendar: hay que comparar.”
+- “Nueve optativas, una por período: el plan también elige la dirección.”
+- “No alcanza con recomendar: hay que anticipar el riesgo.”

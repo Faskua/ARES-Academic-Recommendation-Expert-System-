@@ -2,7 +2,7 @@
 
 Esta guía explica **qué hace cada archivo del proyecto**, por qué existe y cómo se conecta con los demás. Está pensada para estudiar en orden, con el proyecto abierto al lado.
 
-- **Total de pruebas:** 177, todas en verde con `swipl run_tests.pl`.
+- **Total de pruebas:** 160, todas en verde con `swipl run_tests.pl`.
 - **Lenguaje:** SWI-Prolog 10.1.20.
 - **Convención:** `modulo:predicado/arity` indica que el predicado pertenece a otro módulo.
 
@@ -34,7 +34,7 @@ ARES/
 │
 ├── kb/                     Hechos del dominio
 │   ├── plan.pl             Plan de estudios y correlatividades
-│   ├── optativas.pl        Catálogo simulado de 15 optativas
+│   ├── optativas.pl        Catálogo simulado de 27 optativas
 │   └── perfiles.pl         Ana, Adrian y Carla
 │
 ├── core/                   Reglas e inferencia
@@ -44,10 +44,9 @@ ARES/
 │   ├── puntuacion.pl       Reglas de puntaje
 │   ├── recomendador.pl     Ranking y selección
 │   ├── explicaciones.pl    Razones legibles
-│   ├── optativas.pl        Selección del par (selector_optativas)
+│   ├── optativas.pl        Una optativa por período (selector_optativas)
 │   ├── trabajo_especial.pl Área del Trabajo Especial
 │   ├── planificador.pl     Plan hasta el egreso
-│   ├── what_if.pl          Simulación de escenarios
 │   └── riesgo.pl           Alertas y fecha de egreso
 │
 ├── ui/                     Interfaz
@@ -56,7 +55,7 @@ ARES/
 │   ├── formato.pl          Tablas y textos
 │   └── persistencia.pl     Guardar/cargar perfiles
 │
-├── tests/                  15 archivos PLUnit
+├── tests/                  14 archivos PLUnit
 └── docs/                   Informe, guion, diapositivas y esta guía
 ```
 
@@ -97,7 +96,7 @@ kb/plan.pl, kb/optativas.pl, kb/perfiles.pl
 core/grafo.pl, core/avance.pl, core/elegibilidad.pl,
 core/puntuacion.pl, core/recomendador.pl, core/explicaciones.pl,
 core/optativas.pl, core/trabajo_especial.pl,
-core/planificador.pl, core/what_if.pl, core/riesgo.pl
+core/planificador.pl, core/riesgo.pl
 ```
 
 - `use_module` importa los predicados exportados al módulo `user`.
@@ -123,7 +122,7 @@ main :-
 
 - Descubre automáticamente los archivos `tests/test_*.pl`: no hay que registrar pruebas a mano.
 - `run_tests` es de PLUnit.
-- Resultado esperado: `All 177 tests passed`.
+- Resultado esperado: `All 160 tests passed`.
 
 ### `web.pl`
 
@@ -189,8 +188,8 @@ Números clave:
 | Asignaturas (`asignatura/9`) | 27 |
 | Obligatorias (`obligatoria/1`) | 25 |
 | Correlatividades (`prerrequisito/2`) | 24 |
-| Cupos de optativas | 2 |
-| Créditos totales | 282 |
+| Cupos de optativas | 9 |
+| Créditos totales | 352 |
 
 Predicados derivados:
 
@@ -211,9 +210,13 @@ Predicados derivados:
 optativa(Codigo, Nombre, Area, Dificultad, Oferta, Prerrequisitos).
 ```
 
-- 15 optativas: 3 por área (IA, Sistemas, Software, Teoría, Científica).
+- 27 optativas distribuidas en ocho áreas: IA (4), Sistemas (6), Software (5),
+  Teoría (5), Científica (4), Datos (1), Programación (1) y Matemática aplicada (1).
 - `Oferta` es `i` o `ii`: cuatrimestre en que se dicta.
 - `creditos_optativa(10)` es el mismo para todas.
+- El catálogo está equilibrado para que los 9 períodos con cupo (`1-2` a `5-2`)
+  tengan al menos tres candidatas; varias optativas se relajaron para permitir
+  elecciones tempranas.
 
 Predicados derivados:
 
@@ -221,7 +224,7 @@ Predicados derivados:
 - `prerrequisito_optativa/2`: requisitos de una optativa.
 - `cadena/2`: `cadena(Previa, Posterior)` si una optativa habilita a otra.
 
-**Para estudiar:** mirá `IA-01 → IA-02`. La cadena se premia en `selector_optativas` y en el planificador.
+**Para estudiar:** mirá `IA-01 → IA-02` y `SIS-01 → SIS-02`. La cadena se premia en `selector_optativas` y en el planificador.
 
 ### `kb/perfiles.pl` — módulo `perfiles`
 
@@ -246,7 +249,7 @@ aprobo/2, cursa/2, recursa/2
 - `cursa(P, C)` = inscripto actualmente.
 - `recursa(P, C)` = materia pendiente que vuelve a cursar (suma +30 en el puntaje).
 
-Son `dynamic` porque la persistencia y el *what-if* los modifican en tiempo de ejecución.
+Son `dynamic` porque la persistencia los modifica en tiempo de ejecución.
 
 ### Archivos locales ignorados
 
@@ -282,12 +285,12 @@ desbloquea(Perfil, Curso, N).            % Cuántas pendientes habilita
 - `ciclo/1`
 - `optativa_sin_nucleo/1`
 - `conteo_obligatorias/1` (debe ser 25)
-- `conteo_optativas/1` (debe ser 15)
-- `conteo_cupos_optativas/1` (debe ser 2)
+- `conteo_optativas/1` (debe ser 27)
+- `conteo_cupos_optativas/1` (debe ser 9)
 
 `validar_plan/0` imprime el resultado y falla si hay errores.
 
-**Resultado actual:** válido, 0 errores sobre 42 cursos.
+**Resultado actual:** válido, 0 errores sobre 54 cursos.
 
 ### `core/avance.pl` — módulo `avance`
 
@@ -295,18 +298,18 @@ desbloquea(Perfil, Curso, N).            % Cuántas pendientes habilita
 
 ```prolog
 creditos_aprobados(Perfil, Total).
-creditos_totales(282).
+creditos_totales(352).
 obligatorias_aprobadas(Perfil, N).
 optativas_aprobadas(Perfil, N).
 items_aprobados(Perfil, N).
-items_totales(28).
+items_totales(35).
 avance(Perfil, Porcentaje).
 ```
 
-- 28 ítems = 25 obligatorias + 2 optativas + 1 Trabajo Especial.
-- El porcentaje es **por créditos**, no por materias: `(aprobados / 282) * 100`.
+- 35 ítems = 25 obligatorias + 9 optativas + 1 Trabajo Especial.
+- El porcentaje es **por créditos**, no por materias: `(aprobados / 352) * 100`.
 
-Resultados: Ana 85.82 %, Adrian 39.72 %, Carla 36.17 %.
+Resultados: Ana 88.64 %, Adrian 40.34 %, Carla 37.50 %.
 
 ### `core/elegibilidad.pl` — módulo `elegibilidad`
 
@@ -320,7 +323,7 @@ Obligatoria elegible si:
 4. no aprobada ni en curso;
 5. prerrequisitos aprobados.
 
-Optativa elegible si: oferta `i`/`ii` según el cuatrimestre, año ≥ 4, prerrequisitos aprobados y no aprobada ni en curso.
+Optativa elegible si: oferta `i`/`ii` según el cuatrimestre, prerrequisitos aprobados y no aprobada ni en curso. No hay filtro por año: una optativa temprana puede cursarse apenas sus requisitos estén aprobados.
 
 Trabajo Especial: año ≥ 5 y 20 obligatorias aprobadas.
 
@@ -399,29 +402,35 @@ explicar(Perfil, Curso, Texto).
 
 ### `core/optativas.pl` — módulo `selector_optativas`
 
-**Para qué sirve:** elegir el mejor par de optativas. Ojo: el archivo se llama `optativas.pl`, pero el módulo es `selector_optativas` para no chocar con `kb/optativas.pl`.
+**Para qué sirve:** recomendar una optativa para cada uno de los 9 períodos con cupo (`1-2` a `5-2`). Ojo: el archivo se llama `optativas.pl`, pero el módulo es `selector_optativas` para no chocar con `kb/optativas.pl`.
 
 ```prolog
+periodos_carrera(Periodos).
+recomendar_semestres(Perfil, Recomendaciones).
+candidatas_periodo(Perfil, Cuatrimestre, Aprobadas, Candidatas).
 optativas_elegibles(Perfil, Optativas).
 puntaje_optativa(Perfil, Optativa, Puntos).
-puntaje_par(Perfil, O1, O2, Puntos).
-recomendar_par(Perfil, Par).
+puntaje_contexto(Perfil, Optativa, Aprobadas, Puntos).
 ```
 
-Reglas del par:
+Reglas:
 
 | Puntos | Condición |
 |---:|---|
 | +15 | Optativa afín a un interés |
 | −10 | Dificultad ≥ 4 con promedio < 7 |
-| +10 | Misma área y objetivo `especializarse` |
-| +10 | Áreas distintas y objetivo `equilibrar` |
-| +10 | Una es prerrequisito de la otra |
-| −15 | Dificultad total ≥ 9 con promedio < 7 |
+| +10 | Continúa una cadena (la optativa previa ya está aprobada) |
+| +5 | Habilita una optativa posterior |
 
-`par_candidato/2` usa `O1 @< O2` para no duplicar `[A,B]` y `[B,A]`.
+La recomendación es **secuencial**: al elegir una optativa, queda disponible para los períodos siguientes. Primero se ubican las optativas que el perfil ya aprobó (estado `cursada`); si no hay ninguna, se elige la mejor candidata nueva (estado `recomendada`) y se agrega a las asignadas. Si un período no tiene candidata, devuelve `sin_optativa`.
 
-Resultado para Ana: `['IA-01', 'IA-03']` con 40 puntos.
+Cada entrada tiene la forma:
+
+```prolog
+optativa_periodo(5, 1, 'IA-01', 20, [recomendada]).
+```
+
+Resultado para Ana: 7 optativas cursadas y `IA-01` → `IA-02` como recomendadas.
 
 ### `core/trabajo_especial.pl` — módulo `trabajo_especial`
 
@@ -432,7 +441,7 @@ optativas_elegidas(Perfil, Optativas).
 area_trabajo_especial(Perfil, Area).
 ```
 
-- Si el perfil ya aprobó 2 optativas, usa esas; si no, usa el par recomendado.
+- Usa las 9 optativas de referencia: las aprobadas y las recomendadas por período.
 - Cada área suma 10 por aparición; suma 1 extra si está entre los intereses.
 
 Solo aplica si `elegibilidad:puede_trabajo_especial/1` es cierto. Para Ana da `ia`.
@@ -469,42 +478,14 @@ Bucle `planificar/5`:
 
 Dos puntos clave:
 
-- `optativa_candidata/4` deja un **punto de retroceso** (`member` sobre las ordenadas): si el plan no cierra, prueba otra.
-- `max_periodos(24)` poda la búsqueda.
+- `optativa_candidata/4` deja un **punto de retroceso** (`member` sobre las candidatas del período): si el plan no cierra, prueba otra.
+- `max_periodos(30)` poda la búsqueda.
 
 Tiene reglas de puntaje propias (`puntaje_estado/5`, `regla_estado/5`) porque trabaja sobre el estado simulado, no sobre los hechos del perfil.
 
-Resultados: Ana 5-2, Adrian 7-1, Carla 7-1.
+El egreso exige 9 optativas y el Trabajo Especial, además de no tener obligatorias pendientes.
 
-### `core/what_if.pl` — módulo `what_if`
-
-**Para qué sirve:** simular cambios sin tocar el perfil original.
-
-```prolog
-simular(Perfil, Escenario, Plan).
-comparar_planes(Perfil, Escenario, Comparacion).
-```
-
-Mecanismo:
-
-1. `gensym(what_if, Nombre)` crea un átomo temporal.
-2. `crear_clon/2` copia todos los hechos del perfil.
-3. `aplicar_cambios/2` aplica el escenario.
-4. Se llama a `planificador:plan_hasta_egreso/2`.
-5. `setup_call_cleanup/3` borra el clon aunque falle.
-
-Escenarios: `max_creditos/1`, `promedio/1`, `anio_actual/1`, `cuatrimestre_actual/1`, `aprobar/1`, `desaprobar/1`, `cursar/1`, `recursar/1`, `postergar/1`, `interes/1`, `agregar_interes/1`, `sin_interes/1`, o una lista de ellos.
-
-`comparar_planes/3` devuelve:
-
-```prolog
-comparacion(Base, Alternativo,
-            duracion(Db, Da),
-            diferencia(D),
-            materias_afectadas(Lista))
-```
-
-**Concepto a estudiar:** `setup_call_cleanup/3` es la forma correcta de garantizar limpieza incluso con fallo o excepción.
+Resultados: Ana 5-2, Adrian 9-1, Carla 9-1.
 
 ### `core/riesgo.pl` — módulo `riesgo`
 
@@ -580,11 +561,11 @@ aprobo(ana, nivelacion).
 
 **Para qué sirve:** la CLI interactiva.
 
-10 opciones:
+9 opciones:
 
 ```text
 perfil, avance, recomendacion, optativas, explicacion,
-alertas, whatif, guardar, cargar, salir
+alertas, guardar, cargar, salir
 ```
 
 Estructura:
@@ -594,13 +575,12 @@ Estructura:
 - `con_perfil/1` pide el perfil y verifica `perfiles:estudiante/1`.
 - Cada `mostrar_*/1` llama a un módulo de `core/` y formatea la salida.
 
-Vistas nuevas:
+Vistas destacadas:
 
+- `mostrar_optativas/1`: tabla con los 9 períodos, la optativa elegida, su área, puntaje y estado (`cursada` o `recomendada`).
 - `mostrar_alertas/1`: fecha de egreso y cada alerta traducida por `alerta_texto/2`.
-- `mostrar_what_if/1`: pide el escenario con `read/1` y muestra la comparación.
-- `mostrar_afectadas/3`: tabla `Materia | Nombre | Base | Alternativo`.
 
-**Detalle de uso:** al escribir términos en la CLI hay que terminar con punto: `carla.`, `max_creditos(20).`
+**Detalle de uso:** al escribir términos en la CLI hay que terminar con punto: `carla.`, `aed2.`
 
 ### `ui/web.pl` — módulo `web`
 
@@ -608,27 +588,25 @@ Vistas nuevas:
 
 ```prolog
 servidor/0, servidor/1       % levanta http_server(http_dispatch, [port(Puerto)])
-vista/5                       % (Accion, Perfil, Curso, TextoEscenario, Html)
-parse_escenario/2             % texto -> término validado
-acciones/1                    % las 8 consultas disponibles
+vista/4                       % (Accion, Perfil, Curso, Contenido)
+vista_accion/4                % una cláusula por consulta
+acciones/1                    % las 7 consultas disponibles
 css/1                         % CSS embebido como átomo
 ```
 
 Estructura:
 
 - `:- http_handler(root(.), pagina, [])`: una sola ruta para todo.
-- `pagina/1` lee `perfil`, `accion`, `curso` y `escenario` con `http_parameters/2`.
-- `formulario/5` arma el `<form>` con dos `<select>` y dos campos de texto.
-- `vista/5` valida perfil y acción, llama a `vista_accion/5` y traduce el resultado con `html_contenido/2`.
+- `pagina/1` lee `perfil`, `accion` y `curso` con `http_parameters/2`.
+- `formulario/4` arma el `<form>` con dos `<select>` y un campo de texto para la materia.
+- `vista/4` valida perfil y acción, llama a `vista_accion/4` y traduce el resultado con `html_contenido/2`.
 - `tabla_html/3` y `fila_tabla/2` construyen `table > thead/tr/th` y `tbody/tr/td`.
 - `css/1` devuelve el estilo como átomo: sin archivos externos ni CDN.
-
-**Seguridad:** `parse_escenario/2` usa `read_term_from_atom/3` con `syntax_errors(error)` y luego `validar_cambio/1` contra una lista blanca de functores (`max_creditos/1`, `aprobar/1`, etc.). Un término como `halt(0)` se rechaza. El valor de los cambios también se valida: créditos positivos, promedio entre 0 y 10, cursos existentes.
 
 **Diferencia con la CLI:**
 - incluye la consulta `plan` (plan completo hasta el egreso);
 - no incluye `guardar` ni `cargar`, porque `cargar/1` mutaría los hechos globales de `perfiles` para todos los visitantes;
-- el escenario viaja en la URL: `/?perfil=carla&accion=whatif&escenario=max_creditos(20)`.
+- el estado viaja en la URL: `/?perfil=carla&accion=optativas`.
 
 **Parte testeable:** las vistas devuelven términos HTML puros, así que `tests/test_web.pl` las prueba sin abrir puertos. El handler solo las envuelve en `reply_html_page/3`.
 
@@ -640,22 +618,21 @@ Todos los archivos usan `:- begin_tests(nombre).` / `:- end_tests(nombre).`. El 
 
 | Archivo | Unidad | Cant. | Qué verifica |
 |---|---|---:|---|
-| `test_avance.pl` | `avance` | 14 | Créditos (282 totales), items (28) y porcentajes de los 3 perfiles |
-| `test_elegibilidad.pl` | `elegibilidad` | 14 | Obligatorias, optativas, oferta, prerrequisitos y Trabajo Especial |
+| `test_avance.pl` | `avance` | 16 | Créditos (352 totales), items (35) y porcentajes de los 3 perfiles |
+| `test_elegibilidad.pl` | `elegibilidad` | 15 | Obligatorias, optativas, oferta, prerrequisitos y Trabajo Especial |
 | `test_explicaciones.pl` | `explicaciones` | 9 | Razones, texto de cada razón y explicación completa |
 | `test_formato.pl` | `formato` | 7 | Porcentaje, créditos, lista y tablas alineadas |
 | `test_grafo.pl` | `grafo` | 11 | Validación, cierre transitivo, desbloqueo y ausencia de ciclos |
 | `test_menu.pl` | `menu` | 2 | Cantidad de opciones y que todas tengan descripción |
-| `test_optativas.pl` | `selector_optativas` | 16 | Elegibles, puntaje individual, puntaje del par y mejor par |
+| `test_optativas.pl` | `selector_optativas` | 16 | Períodos, candidatas, puntaje de contexto y secuencias por perfil |
 | `test_persistencia.pl` | `persistencia` | 6 | Hechos generados, guardar/cargar, borrado y archivo por defecto |
-| `test_planificador.pl` | `planificador` | 9 | Plan exacto de Ana, carga, prerrequisitos, optativas y TE |
+| `test_planificador.pl` | `planificador` | 9 | Plan exacto de Ana, carga, prerrequisitos, 9 optativas y TE |
 | `test_puntuacion.pl` | `puntuacion` | 24 | Cada regla por separado, detalle y puntaje con carga |
 | `test_recomendador.pl` | `recomendador` | 10 | Selecciones, orden, tope y subcandidatos |
-| `test_riesgo.pl` | `riesgo` | 13 | Cuellos, egreso, alertas por perfil y deduplicación |
+| `test_riesgo.pl` | `riesgo` | 14 | Cuellos, egreso, alertas por perfil y deduplicación |
 | `test_trabajo_especial.pl` | `trabajo_especial` | 6 | Área de Ana y fallos para Adrian y Carla |
-| `test_what_if.pl` | `what_if` | 10 | Escenarios, comparación, limpieza y no mutación del perfil |
-| `test_web.pl` | `web` | 26 | Vistas HTML, parser de escenarios, rechazo de términos y CSS |
-| **Total** | | **177** | |
+| `test_web.pl` | `web` | 15 | Vistas HTML, consultas válidas, rechazo de acciones y CSS |
+| **Total** | | **160** | |
 
 Convenciones:
 
@@ -663,7 +640,7 @@ Convenciones:
 - `test(nombre, [cleanup(...)])` limpia archivos o estado después de la prueba.
 - `==` compara términos exactos; `=:=` compara números.
 
-**Dato histórico:** durante el cierre se corrigió un `\\+` en `test_optativas.pl` y un conflicto de importación en `test_formato.pl`. Por eso la suite pasó de 150 a 151 pruebas. La interfaz web sumó 26 pruebas más: **177 en total**.
+**Dato histórico:** durante el cierre se corrigió un `\\+` en `test_optativas.pl` y un conflicto de importación en `test_formato.pl`. Por eso la suite pasó de 150 a 151 pruebas. Luego se sumaron la interfaz web y el rediseño de optativas; al retirar *what-if*, la suite quedó en **160 pruebas**.
 
 ---
 
@@ -676,7 +653,7 @@ Documentación pública y versionada. Incluye:
 - requisitos e instalación de SWI-Prolog;
 - cómo cargar el proyecto, la CLI y la interfaz web;
 - consultas de ejemplo;
-- tabla de escenarios *what-if* y alertas;
+- recomendación de optativas por período y alertas;
 - uso del menú y de la web;
 - ejecución de pruebas;
 - estructura de carpetas.
@@ -744,17 +721,18 @@ Probar:
 8. `core/planificador.pl`.
 
 ```prolog
-?- selector_optativas:recomendar_par(ana, Par).
+?- selector_optativas:recomendar_semestres(ana, Recomendaciones).
+?- trabajo_especial:area_trabajo_especial(ana, Area).
 ?- planificador:plan_hasta_egreso(adrian, Plan).
 ```
 
 ### Paso 5 — Análisis
 
-9. `core/what_if.pl` y `core/riesgo.pl`.
+9. `core/riesgo.pl`.
 
 ```prolog
 ?- riesgo:alertas(adrian, A).
-?- what_if:comparar_planes(carla, max_creditos(20), C).
+?- riesgo:fecha_egreso(ana, Fecha).
 ```
 
 ### Paso 6 — Interfaz y pruebas
@@ -766,7 +744,7 @@ Probar:
 ```powershell
 swipl main.pl          # CLI
 swipl web.pl           # web en http://localhost:8080
-swipl run_tests.pl     # 177 pruebas
+swipl run_tests.pl     # 160 pruebas
 ```
 
 ### Ejercicios sugeridos
@@ -777,7 +755,7 @@ swipl run_tests.pl     # 177 pruebas
 4. Agregar una optativa nueva y verificar que `validar_plan/1` sigue en cero errores.
 5. Ejecutar `swipl run_tests.pl` y leer una prueba por unidad.
 6. Abrir `/?perfil=carla&accion=plan` y compararlo con el plan de la CLI.
-7. Probar en la web un escenario inválido como `halt(0)` y confirmar que se rechaza.
+7. Probar en la web una consulta desconocida y confirmar que se rechaza.
 
 ---
 
@@ -785,6 +763,6 @@ swipl run_tests.pl     # 177 pruebas
 
 Para estudiar, seguí siempre el mismo patrón:
 
-> **hechos (`kb/`) → filtro (`elegibilidad`) → ranking (`puntuacion`) → elección (`recomendador`) → plan (`planificador`) → análisis (`what_if`, `riesgo`) → salida (`ui/`).**
+> **hechos (`kb/`) → filtro (`elegibilidad`) → ranking (`puntuacion`) → elección (`recomendador`) → plan (`planificador`) → análisis (`riesgo`) → salida (`ui/`).**
 
 Si entendés ese flujo, entendés ARES.

@@ -5,7 +5,7 @@ Sistema experto en Prolog para recomendar asignaturas y planificar el avance aca
 
 - **Plan base:** FaMAF–UNC, 29 espacios curriculares (`PlanEstudio.md`).
 - **Implementación:** SWI-Prolog 10.1.20.
-- **Estado:** proyecto completo (fases 0 a 5); 177 pruebas PLUnit en verde.
+- **Estado:** proyecto completo (fases 0 a 5); 160 pruebas PLUnit en verde.
 - **Fecha:** noviembre de 2026.
 
 ---
@@ -20,7 +20,7 @@ El resultado es un motor declarativo con cinco capacidades:
 2. **Puntuación:** un ranking explicable de las materias elegibles.
 3. **Recomendación:** una selección que respeta la carga máxima.
 4. **Planificación:** un plan multsemestre hasta el egreso.
-5. **Análisis:** escenarios *what-if* y alertas de riesgo.
+5. **Análisis:** recomendación de optativas por período y alertas de riesgo.
 
 Todo se ejecuta desde una CLI en SWI-Prolog y se valida con una suite PLUnit.
 
@@ -34,9 +34,8 @@ Construir un sistema experto que responda, para un estudiante concreto:
 
 - ¿Qué puedo cursar este cuatrimestre?
 - ¿Qué me conviene priorizar y por qué?
-- ¿Qué optativas elegir y qué área darle al Trabajo Especial?
+- ¿Qué optativas elegir en cada período y qué área darle al Trabajo Especial?
 - ¿Cuándo voy a egresar y qué riesgos tengo?
-- ¿Qué pasa si cambio el tope de créditos, postergo una materia o apruebo otra?
 
 ### 2.2 Alcance
 
@@ -44,8 +43,8 @@ Construir un sistema experto que responda, para un estudiante concreto:
 
 - Plan de estudios FaMAF–UNC como base fija.
 - Tres perfiles de demostración con situaciones distintas.
-- Catálogo simulado de 15 optativas.
-- Recomendación, explicaciones, planificación, *what-if* y alertas.
+- Catálogo simulado de 27 optativas.
+- Recomendación, explicaciones, planificación de 9 períodos, optativas por semestre y alertas.
 - CLI interactiva, interfaz web minimalista y persistencia de perfiles en archivos Prolog.
 
 **Excluido:**
@@ -65,7 +64,7 @@ Los supuestos están explicitados porque afectan las conclusiones del sistema.
 |---|---|
 | Plan fijo | La malla y la carga horaria provienen de `PlanEstudio.md`; ARES no crea materias nuevas. |
 | Correlatividades reconstruidas | Las 24 relaciones `prerrequisito/2` se derivaron del orden del plan. **No son las oficiales.** |
-| Catálogo de optativas simulado | Las 15 optativas son plausibles y coherentes con las áreas, pero no son la oferta oficial de FaMAF. |
+| Catálogo de optativas simulado | Las 27 optativas son plausibles y coherentes con las áreas, pero no son la oferta oficial de FaMAF. |
 | Créditos homogéneos | Todas las optativas otorgan 10 créditos. |
 | Períodos académicos | La fecha de egreso se expresa como `Año-Cuatrimestre`, no como fecha calendario. |
 | Aprobación completa | Una materia aprobada libera todos sus correlativos; no se modelan cursadas parciales ni finales pendientes. |
@@ -108,13 +107,12 @@ La separación permite probar el motor sin pasar por el menú y reutilizar los m
 | `puntuacion` | `core/puntuacion.pl` | Reglas de puntaje y detalle | `puntaje/3`, `detalle/3`, `regla/5` |
 | `recomendador` | `core/recomendador.pl` | Ranking y selección greedy | `recomendar/3`, `seleccionar_hasta/3` |
 | `explicaciones` | `core/explicaciones.pl` | Razones en texto | `por_que/3`, `explicar/3` |
-| `selector_optativas` | `core/optativas.pl` | Mejor par de optativas | `recomendar_par/2`, `puntaje_par/4` |
+| `selector_optativas` | `core/optativas.pl` | Una optativa recomendada por período | `recomendar_semestres/2`, `puntaje_contexto/4`, `periodos_carrera/1` |
 | `trabajo_especial` | `core/trabajo_especial.pl` | Área sugerida del Trabajo Especial | `area_trabajo_especial/2` |
 | `planificador` | `core/planificador.pl` | Plan multsemestre con backtracking | `plan_hasta_egreso/2`, `plan_cuatrimestre/3` |
-| `what_if` | `core/what_if.pl` | Simulación y comparación de escenarios | `simular/3`, `comparar_planes/3` |
 | `riesgo` | `core/riesgo.pl` | Fecha de egreso y alertas | `alertas/2`, `cuello_botella/1`, `fecha_egreso/2` |
 | `menu` | `ui/menu.pl` | CLI interactiva | `menu/0`, `opciones/1`, `ejecutar/1` |
-| `web` | `ui/web.pl` | Servidor HTTP y vistas HTML | `servidor/1`, `vista/5`, `parse_escenario/2` |
+| `web` | `ui/web.pl` | Servidor HTTP y vistas HTML | `servidor/1`, `vista/4`, `vista_accion/4` |
 | `formato` | `ui/formato.pl` | Tablas y valores formateados | `tabla/3`, `porcentaje/2`, `lista/2` |
 | `persistencia` | `ui/persistencia.pl` | Guardar y cargar perfiles | `guardar/1`, `cargar/1`, `listar/1` |
 
@@ -129,8 +127,7 @@ plan ◄── optativas ◄── perfiles
          ▲               ▲
          │               └──────► selector_optativas ──► trabajo_especial
          │
-     planificador ──► what_if
-         └──────────► riesgo
+     planificador ──► riesgo
 ```
 
 `load.pl` carga todos los módulos en el orden correcto. `main.pl` solo carga `load.pl` y arranca `menu:menu`.
@@ -143,35 +140,46 @@ plan ◄── optativas ◄── perfiles
 
 - **27 asignaturas** en `asignatura/9`: nivelación, 25 obligatorias y Trabajo Especial.
 - **24 correlatividades** reconstruidas.
-- **282 créditos totales**, incluyendo nivelación, obligatorias, 2 cupos de optativas y Trabajo Especial.
-- **2 cupos de optativas**, en 5.º año, 1.er y 2.º cuatrimestre.
+- **352 créditos totales**, incluyendo nivelación, obligatorias, 9 cupos de optativas y Trabajo Especial.
+- **9 cupos de optativas**, uno por período desde 1-2 hasta 5-2.
 - **Trabajo Especial** anual, habilitado en 5.º año con 20 obligatorias aprobadas.
 
 Cada asignatura registra año, cuatrimestre, créditos, horas semanales, horas totales, área y dificultad (1 a 5). Esa información alimenta la elegibilidad, el puntaje y la planificación.
 
 ### 5.2 Optativas
 
-15 optativas simuladas en cinco áreas:
+27 optativas simuladas en ocho áreas:
 
 | Área | Optativas |
 |---|---|
-| IA | `IA-01`, `IA-02`, `IA-03` |
-| Sistemas | `SIS-01`, `SIS-02`, `SIS-03` |
-| Software | `SW-01`, `SW-02`, `SW-03` |
-| Teoría | `TEO-01`, `TEO-02`, `TEO-03` |
-| Científica | `INV-01`, `INV-02`, `INV-03` |
+| IA | `IA-01`, `IA-02`, `IA-03`, `IA-05` |
+| Datos | `DAT-04` |
+| Sistemas | `SIS-01`, `SIS-02`, `SIS-03`, `SIS-04`, `SIS-05`, `SIS-07` |
+| Software | `SW-01`, `SW-02`, `SW-03`, `SW-04`, `SW-05` |
+| Teoría | `TEO-01`, `TEO-02`, `TEO-03`, `TEO-04`, `TEO-05` |
+| Científica | `INV-01`, `INV-02`, `INV-03`, `INV-04` |
+| Programación | `TEC-02` |
+| Matemática aplicada | `MAT-04` |
 
-Cada una tiene dificultad, oferta (`i` o `ii`) y prerrequisitos. Las cadenas, como `IA-01 → IA-02`, permiten premiar una secuencia coherente.
+Cada una tiene dificultad, oferta (`i` o `ii`) y prerrequisitos. El catálogo está
+equilibrado para que los 9 períodos con cupo (`1-2` a `5-2`) tengan al menos
+tres candidatas. Las optativas tempranas (`SW-04`, `DAT-04`, `TEO-04`,
+`TEC-02`, `SIS-04`, `INV-04`) habilitan la recomendación desde 1-2, y varias
+optativas existentes se relajaron para no concentrar todo en 4.º y 5.º año.
+Las cadenas, como `IA-01 → IA-02` y `SIS-01 → SIS-02`, permiten premiar una
+secuencia coherente.
 
 ### 5.3 Perfiles
 
 | Perfil | Año/Cuat. | Situación | Promedio | Máx. créditos | Intereses | Objetivo |
 |---|---|---|---|---|---|---|
-| **Ana** | 5-1 | Al día; 23 obligatorias aprobadas | 8.5 | 30 | IA | Especializarse |
-| **Adrian** | 3-1 | Recursa AED II; trabaja 30 hs/sem | 6.5 | 20 | Sistemas | Graduarse |
-| **Carla** | 3-1 | Atrasada; recursa AED II y Probabilidad | 7.0 | 25 | Datos, Software | Equilibrar |
+| **Ana** | 5-1 | Al día; 23 obligatorias y 7 optativas aprobadas | 8.5 | 30 | IA | Especializarse |
+| **Adrian** | 3-1 | Recursa AED II; trabaja 30 hs/sem; 3 optativas aprobadas | 6.5 | 20 | Sistemas | Graduarse |
+| **Carla** | 3-1 | Atrasada; recursa AED II y Probabilidad; 3 optativas aprobadas | 7.0 | 25 | Datos, Software | Equilibrar |
 
-Los hechos de `perfiles` son dinámicos: la CLI puede cargar un perfil guardado y el *what-if* puede clonarlo sin alterar el original.
+Los hechos de `perfiles` son dinámicos: la CLI puede cargar un perfil guardado.
+Las optativas aprobadas se distribuyeron una por período para que la
+recomendación de los 9 cupos muestre tanto lo ya cursado como lo pendiente.
 
 ---
 
@@ -187,7 +195,7 @@ Los hechos de `perfiles` son dinámicos: la CLI puede cargar un perfil guardado 
 ?- grafo:prerrequisito_transitivo(compiladores, R).
 ```
 
-`validar_plan/1` detecta cursos inexistentes, ciclos y referencias inválidas. Resultado actual: **válido, 0 errores** sobre 42 cursos (27 asignaturas + 15 optativas).
+`validar_plan/1` detecta cursos inexistentes, ciclos y referencias inválidas. Resultado actual: **válido, 0 errores** sobre 54 cursos (27 asignaturas + 27 optativas).
 
 ### 6.2 Elegibilidad
 
@@ -198,7 +206,7 @@ Una obligatoria es elegible si:
 3. no está aprobada ni en curso;
 4. todos sus prerrequisitos están aprobados.
 
-Una optativa es elegible desde 4.º año, si su oferta coincide con el cuatrimestre y sus prerrequisitos están aprobados. El Trabajo Especial requiere 5.º año y 20 obligatorias aprobadas.
+Una optativa es elegible si su oferta coincide con el cuatrimestre y sus prerrequisitos están aprobados. El Trabajo Especial requiere 5.º año y 20 obligatorias aprobadas.
 
 ### 6.3 Puntuación
 
@@ -220,7 +228,7 @@ Ejemplos reales:
 
 ```text
 adrian/aed2 = 90
-  +40 desbloquea 20 materias
+  +40 desbloquea 21 materias
   +20 materia nominal (2.º año, 1.er cuatrimestre)
   +15 requisito directo de ia
   −15 dificultad 4 con promedio 6.5
@@ -250,16 +258,22 @@ La selección resultante:
 
 ### 6.5 Optativas y Trabajo Especial
 
-El par de optativas se puntúa con:
+`selector_optativas` recomienda una optativa para cada uno de los 9 períodos con
+cupo (`1-2` a `5-2`). Para cada período:
 
-- +15 por optativa afín a los intereses;
-- −10 por dificultad alta con promedio bajo;
-- +10 si comparten área y el objetivo es especializarse;
-- +10 si son de áreas distintas y el objetivo es equilibrar;
-- +10 si una es prerrequisito de la otra;
-- −15 si la dificultad total es alta y el promedio es bajo.
+1. si el perfil ya aprobó una optativa compatible con la oferta, se ubica como
+   `cursada`;
+2. si no, se elige la mejor candidata nueva según:
+   - +15 por optativa afín a los intereses;
+   - −10 por dificultad alta con promedio bajo;
+   - +10 si continúa una cadena (la optativa previa ya está disponible);
+   - +5 si habilita una optativa posterior;
+3. la optativa elegida queda disponible para los períodos siguientes.
 
-Para Ana, el mejor par es `['IA-01', 'IA-03']` con 40 puntos. El área sugerida para su Trabajo Especial es **IA**: se pondera el área de las optativas aprobadas o, si no hay, la del par recomendado, con un extra si coincide con sus intereses.
+Ana ya cursó 7 optativas (de 1-2 a 4-2) y la recomendación cierra con
+`IA-01` en 5-1 y `IA-02` en 5-2. El área sugerida para su Trabajo Especial es
+**IA**: se pondera el área de las 9 optativas de referencia (aprobadas y
+recomendadas), con un extra si coincide con sus intereses.
 
 ### 6.6 Planificador multsemestre
 
@@ -272,49 +286,19 @@ estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, Te)
 En cada período:
 
 1. prepara el Trabajo Especial si el perfil ya está habilitado;
-2. detecta si egresó (sin obligatorias pendientes, 2 optativas y TE);
+2. detecta si egresó (sin obligatorias pendientes, 9 optativas y TE);
 3. selecciona obligatorias elegibles por puntaje hasta el tope;
 4. agrega como máximo una optativa si queda carga;
 5. avanza al cuatrimestre siguiente.
 
-La optativa es un **punto de retroceso**: si la elección no permite cerrar el plan, Prolog prueba la siguiente. Un límite de 24 períodos evita la explosión combinatoria. El plan se devuelve como:
+La optativa es un **punto de retroceso**: si la elección no permite cerrar el plan, Prolog prueba la siguiente. Un límite de 30 períodos evita la explosión combinatoria. El plan se devuelve como:
 
 ```prolog
 periodo(5, 1, [is2, 'IA-01'], 20)
 anual(5, [trabajo_especial], 0)
 ```
 
-### 6.7 What-if
-
-`simular/3` clona el perfil en un átomo temporal con `gensym/2`, aplica los cambios y planifica. `setup_call_cleanup/3` garantiza que el clon se borre aunque la planificación falle.
-
-Escenarios soportados:
-
-```prolog
-max_creditos(20)
-promedio(8.0)
-aprobar(md2)
-desaprobar(ia)
-cursar(prob)
-recursar(aed2)
-postergar(md2)
-interes(software)
-agregar_interes(datos)
-sin_interes(ia)
-```
-
-También acepta listas: `[max_creditos(25), aprobar(md2)]`.
-
-`comparar_planes/3` devuelve:
-
-```prolog
-comparacion(Base, Alternativo,
-            duracion(PeriodosBase, PeriodosAlternativo),
-            diferencia(D),
-            materias_afectadas([...]))
-```
-
-### 6.8 Alertas y fecha de egreso
+### 6.7 Alertas y fecha de egreso
 
 | Alerta | Condición |
 |---|---|
@@ -337,10 +321,9 @@ El menú (`ui/menu.pl`) ofrece:
 | `perfil` | Datos del perfil |
 | `avance` | Créditos, obligatorias, optativas y porcentaje |
 | `recomendacion` | Materias recomendadas con puntaje y créditos |
-| `optativas` | Par recomendado con nombre y área |
+| `optativas` | Una optativa recomendada por período, con nombre, área y estado |
 | `explicacion` | Razones de una materia |
 | `alertas` | Alertas y fecha estimada de egreso |
-| `whatif` | Comparación contra un escenario |
 | `guardar` / `cargar` | Persistencia en `datos/` |
 | `salir` | Fin de la sesión |
 
@@ -355,15 +338,13 @@ swipl web.pl           # http://localhost:8080
 swipl web.pl 8090      # puerto alternativo
 ```
 
-Es una página única con un formulario a la izquierda y el resultado a la derecha. Las acciones son: `perfil`, `avance`, `recomendacion`, `optativas`, `explicacion`, `alertas`, `whatif` y `plan` (esta última solo en la web). Se pasan por query string:
+Es una página única con un formulario a la izquierda y el resultado a la derecha. Las acciones son: `perfil`, `avance`, `recomendacion`, `optativas`, `explicacion`, `alertas` y `plan` (esta última solo en la web). Se pasan por query string:
 
 ```
-/?perfil=carla&accion=whatif&escenario=max_creditos(20)
+/?perfil=carla&accion=optativas
 ```
 
-El módulo `ui/web.pl` no contiene lógica de negocio: llama a los mismos predicados de `core/` que la CLI. Las vistas devuelven términos HTML puros (`vista/5`), por lo que se prueban sin levantar el servidor. El CSS está embebido, sin archivos externos ni CDN.
-
-El escenario *what-if* se parsea con `read_term_from_atom/3` y se valida contra una lista blanca de functores; los términos peligrosos o mal formados se rechazan antes de llegar al motor. `guardar` y `cargar` no se exponen en la web porque `cargar/1` mutaría los hechos globales de `perfiles` para todos los visitantes.
+El módulo `ui/web.pl` no contiene lógica de negocio: llama a los mismos predicados de `core/` que la CLI. Las vistas devuelven términos HTML puros (`vista/4`), por lo que se prueban sin levantar el servidor. El CSS está embebido, sin archivos externos ni CDN. `guardar` y `cargar` no se exponen en la web porque `cargar/1` mutaría los hechos globales de `perfiles` para todos los visitantes.
 
 ---
 
@@ -379,12 +360,12 @@ swipl run_tests.pl
 
 ### 8.2 Cobertura
 
-**177 pruebas en verde**, sin warnings:
+**160 pruebas en verde**, sin warnings:
 
 | Unidad | Pruebas |
 |---|---:|
-| `avance` | 14 |
-| `elegibilidad` | 14 |
+| `avance` | 16 |
+| `elegibilidad` | 15 |
 | `explicaciones` | 9 |
 | `formato` | 7 |
 | `grafo` | 11 |
@@ -393,23 +374,21 @@ swipl run_tests.pl
 | `planificador` | 9 |
 | `puntuacion` | 24 |
 | `recomendador` | 10 |
-| `riesgo` | 13 |
+| `riesgo` | 14 |
 | `selector_optativas` | 16 |
 | `trabajo_especial` | 6 |
-| `what_if` | 10 |
-| `web` | 26 |
-| **Total** | **177** |
+| `web` | 15 |
+| **Total** | **160** |
 
 Las pruebas cubren:
 
 - valores exactos de créditos, avance y elegibilidad para los tres perfiles;
 - puntajes y explicaciones;
-- selección de optativas y área del Trabajo Especial;
-- planes completos, tope de créditos, prerrequisitos y Trabajo Especial;
-- *what-if* sin mutar el perfil original y comparación de escenarios;
+- recomendación de una optativa por período y área del Trabajo Especial;
+- planes completos, tope de créditos, prerrequisitos, 9 optativas y Trabajo Especial;
 - alertas, cuellos de botella y fecha de egreso;
 - formato de tablas y persistencia;
-- vistas HTML, parser de escenarios y rechazo de términos no permitidos.
+- vistas HTML y rechazo de consultas desconocidas.
 
 ### 8.3 Hallazgo durante el cierre
 
@@ -418,7 +397,10 @@ Al revisar la suite se detectaron dos defectos de las propias pruebas:
 1. un `\\+` en `tests/test_optativas.pl` que impedía registrar una prueba;
 2. un conflicto de importación en `tests/test_formato.pl` entre `plan:creditos/2` y `formato:creditos/2`.
 
-Ambos se corrigieron. La suite pasó de 150 a 151 pruebas, ahora sin errores de carga ni advertencias. Con la incorporación de la interfaz web se sumaron 26 pruebas más, hasta las **177 actuales**.
+Ambos se corrigieron. La suite pasó de 150 a 151 pruebas. Luego se sumaron la
+interfaz web y el rediseño de optativas. Al eliminar *what-if* y reemplazar el
+par de optativas por la recomendación de 9 períodos, la suite quedó en
+**160 pruebas actuales**.
 
 ---
 
@@ -428,9 +410,9 @@ Ambos se corrigieron. La suite pasó de 150 a 151 pruebas, ahora sin errores de 
 
 | Perfil | Créditos | Avance | Obligatorias | Optativas | Ítems |
 |---|---:|---:|---:|---:|---:|
-| Ana | 242 / 282 | 85.82 % | 23 / 25 | 0 / 2 | 23 / 28 |
-| Adrian | 112 / 282 | 39.72 % | 10 / 25 | 0 / 2 | 10 / 28 |
-| Carla | 102 / 282 | 36.17 % | 9 / 25 | 0 / 2 | 9 / 28 |
+| Ana | 312 / 352 | 88.64 % | 23 / 25 | 7 / 9 | 30 / 35 |
+| Adrian | 142 / 352 | 40.34 % | 10 / 25 | 3 / 9 | 13 / 35 |
+| Carla | 132 / 352 | 37.50 % | 9 / 25 | 3 / 9 | 12 / 35 |
 
 ### 9.2 Planes proyectados
 
@@ -442,62 +424,77 @@ periodo(5, 2, [compiladores, 'IA-02'], 20)
 anual(5, [trabajo_especial], 0)
 ```
 
-**Adrian — egreso en 7-1**
+**Adrian — egreso en 9-1**
 
 ```prolog
 periodo(3, 1, [aed2], 15)
-periodo(3, 2, [so, bd], 20)
+periodo(3, 2, [so, sociedad], 20)
 periodo(4, 1, [paradigmas, redes], 20)
-periodo(4, 2, [is1, logica], 20)
+periodo(4, 2, [is1, arq], 20)
 periodo(5, 1, [md2, ia], 20)
-periodo(5, 2, [arq, sociedad], 20)
+periodo(5, 2, [logica, bd], 20)
 periodo(6, 1, [lfc, ingles], 15)
 periodo(6, 2, [compiladores, 'SIS-03'], 20)
-periodo(7, 1, [is2, 'SIS-01'], 20)
+periodo(7, 1, [is2, 'SIS-04'], 20)
+periodo(7, 2, ['SIS-07'], 10)
+periodo(8, 1, ['SIS-01'], 10)
+periodo(8, 2, ['SIS-02'], 10)
+periodo(9, 1, ['IA-03'], 10)
 anual(6, [trabajo_especial], 0)
 ```
 
-**Carla — egreso en 7-1**
+**Carla — egreso en 9-1**
 
 ```prolog
 periodo(3, 1, [aed2, md2], 25)
 periodo(3, 2, [prob, so], 20)
 periodo(4, 1, [paradigmas, lfc, ingles], 25)
-periodo(4, 2, [is1, bd], 20)
+periodo(4, 2, [is1, logica], 20)
 periodo(5, 1, [redes, ia], 20)
-periodo(5, 2, [logica, sociedad], 20)
-periodo(6, 1, [is2, 'SW-03'], 20)
-periodo(6, 2, [compiladores, arq], 20)
-periodo(7, 1, ['SW-01'], 10)
+periodo(5, 2, [arq, bd], 20)
+periodo(6, 1, [is2, 'SW-01'], 20)
+periodo(6, 2, [sociedad, compiladores], 20)
+periodo(7, 1, ['SW-03'], 10)
+periodo(7, 2, ['DAT-04'], 10)
+periodo(8, 1, ['IA-01'], 10)
+periodo(8, 2, ['SW-02'], 10)
+periodo(9, 1, ['SIS-01'], 10)
 anual(5, [trabajo_especial], 0)
 ```
+
+Los perfiles atrasados necesitan 6 optativas nuevas, una por período, por lo
+que el egreso se corre hasta 9-1. El planificador no puede adelantar más de una
+optativa por cuatrimestre: ese es el costo de mantener el cupo nominal.
 
 ### 9.3 Alertas
 
 | Perfil | Egreso | Alertas |
 |---|---|---|
 | Ana | 5-2 | Ninguna |
-| Adrian | 7-1 | 13: 6 cuellos, 5 materias críticas, `conflicto_oferta(md2)`, `riesgo_atraso` |
-| Carla | 7-1 | 14: 7 cuellos, 6 materias críticas, `riesgo_atraso` |
+| Adrian | 9-1 | 15: 7 cuellos, 6 materias críticas, `conflicto_oferta(md2)`, `riesgo_atraso` |
+| Carla | 9-1 | 15: 8 cuellos, 6 materias críticas, `riesgo_atraso` |
 
-En Adrian se destaca `cuello_botella(aed2)`: recursarla temprano desbloquea 20 materias. En Carla, `cuello_botella(prob)` y la carga máxima de 25 créditos explican su atraso.
+En Adrian se destaca `cuello_botella(aed2)`: recursarla temprano desbloquea 21 materias. En Carla, `cuello_botella(prob)` y la carga máxima de 25 créditos explican su atraso.
 
-### 9.4 Escenario *what-if*
+### 9.4 Recomendación de optativas
 
-Comparación de Carla con tope de 20 créditos:
+La recomendación de Ana cubre los 9 períodos y combina lo ya cursado con lo
+pendiente:
 
-```prolog
-?- what_if:comparar_planes(carla, max_creditos(20), C).
-```
+| Período | Optativa | Estado | Puntaje |
+|---|---|---|---:|
+| 1-2 | `SW-04` | cursada | 0 |
+| 2-1 | `TEC-02` | cursada | 0 |
+| 2-2 | `SIS-05` | cursada | 0 |
+| 3-1 | `IA-03` | cursada | 15 |
+| 3-2 | `SIS-03` | cursada | 0 |
+| 4-1 | `SW-01` | cursada | 0 |
+| 4-2 | `SW-02` | cursada | 0 |
+| 5-1 | `IA-01` | recomendada | 20 |
+| 5-2 | `IA-02` | recomendada | 25 |
 
-| Aspecto | Base (25 créditos) | Alternativo (20 créditos) |
-|---|---|---|
-| Egreso | 7-1 | 7-2 |
-| Períodos | 9 | 10 |
-| Diferencia | — | +1 período |
-| Materias afectadas | — | `SW-01`, `SW-02`, `SW-03`, `ingles`, `lfc`, `md2`, `redes` |
-
-El sistema muestra el costo de bajar la carga: MD II se posterga de 3-1 a 5-1 y el egreso se corre un cuatrimestre.
+El planificador elige esas dos últimas para completar el plan y respeta la
+cadena `IA-01 → IA-02`.
 
 ---
 
@@ -510,6 +507,7 @@ El sistema muestra el costo de bajar la carga: MD II se posterga de 3-1 a 5-1 y 
 5. **Sin cursadas parciales.** No se modelan finales pendientes, desaprobados ni equivalencias.
 6. **Tres perfiles.** Los casos cubren situaciones distintas, pero no reemplazan una validación con estudiantes reales.
 7. **Estado global dinámico.** Los perfiles viven en el módulo `perfiles`; no hay concurrencia ni transacciones.
+8. **Un cupo de optativa por período.** El plan no permite adelantar dos optativas en un mismo cuatrimestre, aunque la carga lo permita; eso alarga el egreso de los perfiles atrasados.
 
 ---
 
@@ -533,11 +531,11 @@ ARES demuestra que Prolog es adecuado para un problema académico con reglas, ex
 El valor principal no está en una única recomendación, sino en el conjunto:
 
 - una recomendación justificada,
-- un plan completo,
-- una comparación de escenarios,
+- un plan completo con 9 optativas,
+- una recomendación de optativas por período,
 - y alertas que anticipan problemas.
 
-La suite de 177 pruebas, la validación del grafo y las dos interfaces (CLI y web) dan una base sólida para defender el diseño y para extenderlo con datos oficiales.
+La suite de 160 pruebas, la validación del grafo y las dos interfaces (CLI y web) dan una base sólida para defender el diseño y para extenderlo con datos oficiales.
 
 ---
 
@@ -576,16 +574,13 @@ swipl run_tests.pl
 ?- explicaciones:explicar(adrian, aed2, Texto).
 
 % Optativas y Trabajo Especial
-?- selector_optativas:recomendar_par(ana, Par).
+?- selector_optativas:periodos_carrera(Periodos).
+?- selector_optativas:recomendar_semestres(ana, Recomendaciones).
 ?- trabajo_especial:area_trabajo_especial(ana, Area).
 
 % Planificación
 ?- planificador:plan_hasta_egreso(ana, Plan).
 ?- planificador:plan_cuatrimestre(ana, 5-1, Cursos).
-
-% What-if
-?- what_if:simular(carla, max_creditos(20), Plan).
-?- what_if:comparar_planes(carla, max_creditos(20), Comparacion).
 
 % Riesgo
 ?- riesgo:fecha_egreso(ana, Fecha).

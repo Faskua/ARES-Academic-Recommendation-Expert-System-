@@ -14,7 +14,7 @@
    swipl run_tests.pl
    ```
 
-   Debe terminar con `All 177 tests passed`.
+   Debe terminar con `All 160 tests passed`.
 
 3. Abrir la CLI con fuente grande:
 
@@ -36,7 +36,7 @@
 
 > Un estudiante de Computación no solo necesita saber qué materias aprobó. Necesita decidir qué cursar, en qué orden, con qué carga y qué pasa si cambia de planes.
 >
-> ARES es un sistema experto en Prolog que recomienda materias, explica por qué, planifica hasta el egreso y compara escenarios.
+> ARES es un sistema experto en Prolog que recomienda materias, explica por qué, planifica hasta el egreso y sugiere una optativa para cada período.
 
 **Mostrar:** diapositiva 1 y 2.
 
@@ -78,12 +78,12 @@ Perfil: ana.
 Salida esperada:
 
 ```text
-Avance de ana: 85.82%
+Avance de ana: 88.64%
 Obligatorias aprobadas: 23 de 25
-Optativas aprobadas: 0 de 2
+Optativas aprobadas: 7 de 9
 ```
 
-**Decir:** Ana está al día; le quedan dos obligatorias, las optativas y el Trabajo Especial.
+**Decir:** Ana está al día; le quedan dos obligatorias, dos optativas y el Trabajo Especial.
 
 ### 3:00–4:00 — Recomendación y explicación
 
@@ -123,17 +123,18 @@ Opcion: optativas.
 Perfil: ana.
 ```
 
-Salida esperada:
+Salida esperada (resumida):
 
 ```text
-Par de optativas para ana
-Optativa  Nombre                     Area
-IA-01     Aprendizaje Automático     ia
-IA-03     Minería de Datos           ia
-Puntaje del par: 40
+Optativas por semestre para ana
+Periodo  Optativa  Nombre                    Area      Puntaje  Estado
+1-2      SW-04     Introduccion al Software  software  0        cursada
+...
+5-1      IA-01     Aprendizaje Automatico    ia        20       recomendada
+5-2      IA-02     Aprendizaje Profundo      ia        25       recomendada
 ```
 
-**Decir:** el par respeta la oferta del cuatrimestre y los prerrequisitos. Como Ana se quiere especializar, el sistema premia que ambas sean de IA.
+**Decir:** la recomendación cubre los 9 períodos con cupo, de 1-2 a 5-2. Ana ya cursó 7 optativas y el sistema le sugiere las dos que le faltan, respetando la cadena `IA-01 → IA-02` y sus intereses en IA.
 
 Si hay tiempo, consultar el área del Trabajo Especial en la terminal de respaldo:
 
@@ -158,7 +159,7 @@ Plan = [ periodo(5, 1, [is2, 'IA-01'], 20),
          anual(5, [trabajo_especial], 0) ].
 ```
 
-**Decir:** Ana egresa en 5-2. El plan respeta oferta, prerrequisitos, tope de créditos, dos optativas y Trabajo Especial.
+**Decir:** Ana egresa en 5-2. El plan respeta oferta, prerrequisitos, tope de créditos, nueve optativas y Trabajo Especial.
 
 Mostrar el caso de Adrian:
 
@@ -166,7 +167,7 @@ Mostrar el caso de Adrian:
 ?- planificador:plan_hasta_egreso(adrian, Plan).
 ```
 
-**Decir:** Adrian empieza con AED II sola por el tope de 20 créditos y su plan se estira a 7-1. La recursada es una inversión: desbloquea 20 materias.
+**Decir:** Adrian empieza con AED II sola por el tope de 20 créditos y su plan se estira a 9-1. La recursada es una inversión: desbloquea 21 materias.
 
 ### 6:30–8:00 — Alertas
 
@@ -181,7 +182,7 @@ Salida esperada (resumida):
 
 ```text
 Riesgos de adrian
-Egreso estimado: 7-1
+Egreso estimado: 9-1
 Alertas:
   - Conflicto de oferta: md2 (Matemática Discreta II) es elegible pero el plan la posterga.
   - Cuello de botella: aed2 (Algoritmos y Estructuras de Datos II) desbloquea 3 o mas materias.
@@ -206,52 +207,40 @@ Sin alertas: el plan no muestra riesgos.
 
 **Decir:** la ausencia de alertas también es información: el plan de Ana es consistente.
 
-### 8:00–9:30 — What-if
+### 8:00–9:30 — Interfaz web
 
-**En la CLI:**
+**En una segunda terminal:**
 
-```text
-Opcion: whatif.
-Perfil: carla.
-Escenario: max_creditos(20).
+```powershell
+swipl web.pl
 ```
 
-Salida esperada (resumida):
+Abrir `http://localhost:8080`, elegir el perfil `ana` y la consulta `optativas`.
 
-```text
-Comparacion para carla: max_creditos(20)
-Egreso estimado: base 7-1, alternativo 7-2
-Periodos: base 9, alternativo 10 (+1 periodo(s))
+**Decir:** la web es una página única que usa exactamente los mismos módulos de
+`core/` que la CLI. Las consultas son `perfil`, `avance`, `recomendacion`,
+`optativas`, `explicacion`, `alertas` y `plan`. No hay un segundo motor: cambia
+solo la capa de presentación.
 
-Materias afectadas:
-Materia  Nombre                               Base  Alternativo
-md2      Matemática Discreta II               3-1   5-1
-...
-```
-
-**Decir:** bajar la carga no es gratis: Carla posterga MD II y el egreso se corre un cuatrimestre. El perfil original no se modifica; el sistema clona el estado, simula y limpia.
-
-Si el público pregunta por un escenario más ambicioso:
-
-```text
-Escenario: [max_creditos(25), aprobar(md2)].
-```
+Si el público pregunta por escenarios hipotéticos, aclarar que el sistema no
+los simula en vivo: se puede cargar otro perfil guardado o ajustar los hechos y
+volver a planificar.
 
 ### 9:30–10:00 — Pruebas y cierre
 
 **Mostrar la terminal con la suite:**
 
 ```text
-% All 177 tests passed
+% All 160 tests passed
 ```
 
 **Decir:**
 
-> El sistema está cubierto por 177 pruebas: elegibilidad, puntajes, planes, *what-if*, alertas, formato, persistencia e interfaz web. La validación del grafo detecta ciclos y referencias inválidas.
+> El sistema está cubierto por 160 pruebas: elegibilidad, puntajes, planes, optativas por período, alertas, formato, persistencia e interfaz web. La validación del grafo detecta ciclos y referencias inválidas.
 >
 > Todo lo que se vio por terminal también está disponible en una interfaz web minimalista: `swipl web.pl` y `http://localhost:8080`. La web usa los mismos módulos de `core/`, así que no hay dos motores distintos.
 >
-> ARES no reemplaza al estudiante: le da una recomendación explicable, un plan y una forma de comparar decisiones.
+> ARES no reemplaza al estudiante: le da una recomendación explicable, un plan y una forma de anticipar riesgos.
 
 **Cerrar con la diapositiva 12.**
 
@@ -262,7 +251,7 @@ Escenario: [max_creditos(25), aprobar(md2)].
 - “Hasta acá, qué puede cursar. Ahora, qué le conviene.”
 - “La recomendación es local; el plan es global.”
 - “Un plan sin alertas es tan importante como un plan con alertas.”
-- “No alcanza con recomendar: hay que mostrar el costo de la alternativa.”
+- “No alcanza con recomendar: hay que mostrar el costo de la decisión.”
 
 ---
 
@@ -273,10 +262,9 @@ Si la CLI se cuelga o una opción no responde, abrir otra terminal y usar consul
 ```prolog
 ?- recomendador:recomendar(ana, S, C).
 ?- explicaciones:explicar(ana, is2, T).
-?- selector_optativas:recomendar_par(ana, P).
+?- selector_optativas:recomendar_semestres(ana, R).
 ?- planificador:plan_hasta_egreso(ana, Plan).
 ?- riesgo:alertas(adrian, A).
-?- what_if:comparar_planes(carla, max_creditos(20), C).
 ```
 
 Si falla la carga del proyecto:
@@ -301,10 +289,10 @@ No. Fueron reconstruidas a partir del orden del plan. Es el supuesto más import
 No. Es greedy con retroceso sobre la optativa y un límite de períodos. Busca un plan válido y razonable, no el mínimo global.
 
 **¿Qué pasa si el estudiante cambia de opinión?**
-Se usa *what-if*: se clona el perfil, se aplica el cambio, se planifica y se compara. El perfil original queda intacto.
+Se ajustan los hechos del perfil (o se carga otro guardado) y se vuelve a planificar. El sistema no simula escenarios hipotéticos en vivo; esa funcionalidad se retiró para concentrar el diseño en las 9 optativas.
 
 **¿Cómo se prueba?**
-Con 177 pruebas PLUnit, más la validación del grafo. Los casos incluyen los tres perfiles, escenarios y condiciones de borde.
+Con 160 pruebas PLUnit, más la validación del grafo. Los casos incluyen los tres perfiles, planes y condiciones de borde.
 
 **¿Se puede usar con datos reales?**
 Sí, reemplazando el plan y el catálogo de optativas. La arquitectura separa conocimiento de inferencia para facilitarlo.
