@@ -8,7 +8,7 @@
 
 test(razones_de_adrian_para_aed2) :-
     explicaciones:por_que(adrian, aed2, Razones),
-    memberchk(desbloquea(20, _), Razones),
+    memberchk(desbloquea(21, _), Razones),
     memberchk(materia_nominal(2, 1), Razones),
     memberchk(requisito_de(ia), Razones),
     memberchk(riesgo_dificultad(4, 6.5), Razones),
@@ -36,8 +36,8 @@ test(texto_de_recursada) :-
     once(sub_atom(Texto, _, _, _, 'recursas')).
 
 test(texto_de_desbloqueo) :-
-    explicaciones:texto(desbloquea(20, [ia, bd]), Texto),
-    once(sub_atom(Texto, _, _, _, 'desbloquea 20 materias')).
+    explicaciones:texto(desbloquea(21, [ia, bd]), Texto),
+    once(sub_atom(Texto, _, _, _, 'desbloquea 21 materias')).
 
 test(todas_las_razones_tienen_texto) :-
     forall(member(Perfil-Curso, [adrian-aed2, carla-aed2, ana-is2]),
@@ -48,7 +48,7 @@ test(explicar_adrian) :-
     explicaciones:explicar(adrian, aed2, Texto),
     atom(Texto),
     once(sub_atom(Texto, _, _, _, '90 puntos')),
-    once(sub_atom(Texto, _, _, _, 'desbloquea 20 materias')).
+    once(sub_atom(Texto, _, _, _, 'desbloquea 21 materias')).
 
 test(explicar_ana) :-
     explicaciones:explicar(ana, is2, Texto),

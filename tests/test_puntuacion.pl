@@ -34,20 +34,20 @@ test(ana_is2_solo_materia_nominal) :-
     puntuacion:detalle(ana, is2, Detalle),
     Detalle == [20-materia_nominal(5, 1)].
 
-test(adrian_aed2_desbloquea_veinte) :-
+test(adrian_aed2_desbloquea_veintiuno) :-
     puntuacion:detalle(adrian, aed2, Detalle),
-    once(memberchk(40-desbloquea(20, Cursos), Detalle)),
-    length(Cursos, 20).
+    once(memberchk(40-desbloquea(21, Cursos), Detalle)),
+    length(Cursos, 21).
 
 test(adrian_md2_desbloquea_seis) :-
     puntuacion:detalle(adrian, md2, Detalle),
     once(memberchk(40-desbloquea(6, Cursos), Detalle)),
-    Cursos == ['INV-03', 'TEO-01', 'TEO-02', 'TEO-03', compiladores, lfc].
+    Cursos == ['TEO-01', 'TEO-02', 'TEO-03', 'TEO-05', compiladores, lfc].
 
 test(adrian_md2_detalle_completo) :-
     puntuacion:detalle(adrian, md2, Detalle),
-    Detalle == [ 40-desbloquea(6, ['INV-03', 'TEO-01', 'TEO-02',
-                                   'TEO-03', compiladores, lfc]),
+    Detalle == [ 40-desbloquea(6, ['TEO-01', 'TEO-02', 'TEO-03',
+                                   'TEO-05', compiladores, lfc]),
                  20-materia_nominal(3, 1),
                  15-requisito_de(lfc),
                  -15-riesgo_dificultad(4, 6.5)

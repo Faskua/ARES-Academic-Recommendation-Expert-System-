@@ -18,8 +18,9 @@
 %%   anual(5, [trabajo_especial], 0)
 %%
 %% En cada cuatrimestre se priorizan las obligatorias por puntaje y se
-%% completa la carga con una optativa como maximo. Si una eleccion no
-%% permite cerrar el plan, Prolog retrocede y prueba otra optativa.
+%% completa la carga con una optativa como maximo, hasta completar los
+%% 9 cupos del plan. Si una eleccion no permite cerrar el plan, Prolog
+%% retrocede y prueba otra optativa.
 
 :- module(planificador, [
     plan_hasta_egreso/2,
@@ -28,7 +29,7 @@
 
 :- use_module(library(lists)).
 
-max_periodos(24).
+max_periodos(30).
 
 %% ---------------------------------------------------------------------------
 %% Estado inicial
@@ -105,7 +106,7 @@ puede_trabajo_especial(Anio, Aprobadas) :-
 
 egresado(estado(_, _, Aprobadas, _, Optativas, Te)) :-
     sin_obligatorias_pendientes(Aprobadas),
-    Optativas >= 2,
+    Optativas >= 9,
     Te \= no.
 
 sin_obligatorias_pendientes(Aprobadas) :-
@@ -147,9 +148,11 @@ seleccionar_carga(Perfil, Estado, Seleccion, Creditos) :-
     seleccionar_hasta_estado(Perfil, Estado, Candidatos, 0, Disponible, Obligatorias),
     creditos_lista(Obligatorias, CreditosObligatorias),
     Restante is Disponible - CreditosObligatorias,
-    (   Optativas < 2,
-        optativa_candidata(Perfil, Estado, Restante, Optativa),
-        append(Obligatorias, [Optativa], Seleccion)
+    (   Optativas < 9
+    ->  (   optativa_candidata(Perfil, Estado, Restante, Optativa),
+            append(Obligatorias, [Optativa], Seleccion)
+        ;   Seleccion = Obligatorias
+        )
     ;   Seleccion = Obligatorias
     ),
     creditos_lista(Seleccion, Creditos).
@@ -168,17 +171,6 @@ elegible_obligatoria(estado(Anio, Cuatrimestre, Aprobadas, Cursando, _, _), Curs
 
 prerrequisitos_ok(Aprobadas, Curso) :-
     forall(plan:prerrequisito(Curso, Requisito), memberchk(Requisito, Aprobadas)).
-
-elegible_optativa(estado(Anio, Cuatrimestre, Aprobadas, Cursando, _, _), Optativa) :-
-    optativas:optativa(Optativa, _, _, _, Oferta, Requisitos),
-    oferta_del_cuatrimestre(Cuatrimestre, Oferta),
-    Anio >= 4,
-    \+ memberchk(Optativa, Aprobadas),
-    \+ memberchk(Optativa, Cursando),
-    forall(member(Requisito, Requisitos), memberchk(Requisito, Aprobadas)).
-
-oferta_del_cuatrimestre(1, i).
-oferta_del_cuatrimestre(2, ii).
 
 seleccionar_hasta_estado(Perfil, Estado, Candidatos, Usados, Max, Seleccion) :-
     findall(Puntaje-Curso,
@@ -202,33 +194,13 @@ seleccionar_hasta_estado(Perfil, Estado, Candidatos, Usados, Max, Seleccion) :-
 %% La eleccion de optativa deja un punto de retroceso: si el plan no
 %% cierra, se prueba la siguiente mejor.
 optativa_candidata(Perfil, Estado, Disponible, Optativa) :-
-    findall(Puntaje-Optativa,
-            ( elegible_optativa(Estado, Optativa),
-              puntuacion:creditos_de(Optativa, Creditos),
-              Creditos =< Disponible,
-              puntaje_optativa(Perfil, Estado, Optativa, Puntaje)
-            ),
-            Puntuados),
-    sort(0, @>=, Puntuados, Ordenados),
-    member(_-Optativa, Ordenados).
-
-puntaje_optativa(Perfil, Estado, Optativa, Puntos) :-
-    selector_optativas:puntaje_optativa(Perfil, Optativa, Base),
-    bonus_optativa(Estado, Optativa, Bonus),
-    Puntos is Base + Bonus.
-
-bonus_optativa(Estado, Optativa, 10) :-
-    Estado = estado(_, _, Aprobadas, _, _, _),
-    optativas:cadena(Previa, Optativa),
-    optativas:es_optativa(Previa),
-    memberchk(Previa, Aprobadas),
-    !.
-bonus_optativa(Estado, Optativa, 5) :-
-    optativas:cadena(Optativa, Posterior),
-    Estado = estado(_, _, Aprobadas, _, _, _),
-    \+ memberchk(Posterior, Aprobadas),
-    !.
-bonus_optativa(_, _, 0).
+    Estado = estado(_, Cuatrimestre, Aprobadas, Cursando, _, _),
+    selector_optativas:candidatas_periodo(Perfil, Cuatrimestre, Aprobadas,
+                                          Candidatas),
+    member(_-Optativa, Candidatas),
+    \+ memberchk(Optativa, Cursando),
+    puntuacion:creditos_de(Optativa, Creditos),
+    Creditos =< Disponible.
 
 creditos_lista(Cursos, Total) :-
     findall(Creditos,

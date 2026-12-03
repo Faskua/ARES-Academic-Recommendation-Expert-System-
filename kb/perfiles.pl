@@ -34,7 +34,7 @@
                aprobo/2, recursa/2.
 
 %% ---------------------------------------------------------------------------
-%% Ana: 5.o año, al dia, 23 obligatorias aprobadas.
+%% Ana: 5.o año, al dia, 23 obligatorias y 7 optativas aprobadas.
 %% ---------------------------------------------------------------------------
 estudiante(ana).
 anio_actual(ana, 5).
@@ -69,6 +69,15 @@ aprobo(ana, ingles).
 aprobo(ana, logica).
 aprobo(ana, arq).
 
+%% Optativas ya cursadas: una por periodo desde 1-2 hasta 4-2.
+aprobo(ana, 'SW-04').
+aprobo(ana, 'TEC-02').
+aprobo(ana, 'SIS-05').
+aprobo(ana, 'IA-03').
+aprobo(ana, 'SIS-03').
+aprobo(ana, 'SW-01').
+aprobo(ana, 'SW-02').
+
 %% ---------------------------------------------------------------------------
 %% Adrian: 3.er año, recursa AED II, trabaja 30 hs/semana.
 %% Aprueba hasta 2.o año, 1.er cuatrimestre, incluida Probabilidad.
@@ -92,6 +101,11 @@ aprobo(adrian, anum).
 aprobo(adrian, org).
 aprobo(adrian, log_intro).
 aprobo(adrian, prob).
+
+%% Optativas ya cursadas: una por periodo desde 1-2 hasta 2-2.
+aprobo(adrian, 'SW-04').
+aprobo(adrian, 'TEC-02').
+aprobo(adrian, 'SIS-05').
 
 recursa(adrian, aed2).
 
@@ -118,6 +132,11 @@ aprobo(carla, aed1).
 aprobo(carla, anum).
 aprobo(carla, org).
 aprobo(carla, log_intro).
+
+%% Optativas ya cursadas: una por periodo desde 1-2 hasta 2-2.
+aprobo(carla, 'SW-04').
+aprobo(carla, 'TEC-02').
+aprobo(carla, 'SIS-05').
 
 recursa(carla, aed2).
 recursa(carla, prob).

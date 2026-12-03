@@ -103,7 +103,7 @@ acciones([
 accion_etiqueta(perfil, 'Perfil').
 accion_etiqueta(avance, 'Avance academico').
 accion_etiqueta(recomendacion, 'Recomendacion del cuatrimestre').
-accion_etiqueta(optativas, 'Par de optativas').
+accion_etiqueta(optativas, 'Optativas por semestre').
 accion_etiqueta(explicacion, 'Explicar una materia').
 accion_etiqueta(alertas, 'Alertas y egreso').
 accion_etiqueta(plan, 'Plan hasta el egreso').
@@ -193,7 +193,7 @@ vista_accion(avance, Perfil, _, Contenido) :-
         'Avance'-Texto,
         'Creditos'-Creditos/Totales,
         'Obligatorias'-Obligatorias/25,
-        'Optativas'-Optativas/2,
+        'Optativas'-Optativas/9,
         'Items'-Items/ItemsTotales
     ], Tabla),
     Contenido = seccion('Avance academico', [
@@ -217,18 +217,17 @@ vista_accion(recomendacion, Perfil, _, Contenido) :-
     ]).
 
 vista_accion(optativas, Perfil, _, Contenido) :-
-    selector_optativas:recomendar_par(Perfil, [O1, O2]),
-    selector_optativas:puntaje_par(Perfil, O1, O2, Puntaje),
-    findall([Optativa, Nombre, Area],
-            ( member(Optativa, [O1, O2]),
-              optativas:optativa(Optativa, Nombre, Area, _, _, _)
+    selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
+    findall([Periodo, Optativa, Nombre, Area, Puntaje, Estado],
+            ( member(optativa_periodo(Anio, Cuatrimestre, Codigo,
+                                      Puntaje, _), Recomendaciones),
+              formato_fecha(Anio-Cuatrimestre, Periodo),
+              fila_optativa(Perfil, Codigo, Optativa, Nombre, Area, Estado)
             ),
             Filas),
-    tabla_html(['Optativa', 'Nombre', 'Area'], Filas, Tabla),
-    Contenido = seccion('Par de optativas', [
-        Tabla,
-        p([class=destacado], ['Puntaje del par: ', Puntaje])
-    ]).
+    tabla_html(['Periodo', 'Optativa', 'Nombre', 'Area', 'Puntaje', 'Estado'],
+               Filas, Tabla),
+    Contenido = seccion('Optativas por semestre', [Tabla]).
 
 vista_accion(explicacion, _, '', aviso(info, 'Elegi una materia',
     'Escribi un codigo como aed2 en el campo "Materia" y volve a consultar.')) :- !.
@@ -289,6 +288,14 @@ aviso(Tipo, Titulo, Texto, div([class=['aviso', Tipo]], [
 pares_tabla(Pares, Tabla) :-
     findall([Clave, Valor], member(Clave-Valor, Pares), Filas),
     tabla_html(['Campo', 'Valor'], Filas, Tabla).
+
+fila_optativa(_, sin_optativa, '-', '-', '-', 'sin candidata') :- !.
+fila_optativa(Perfil, Codigo, Codigo, Nombre, Area, Estado) :-
+    optativas:optativa(Codigo, Nombre, Area, _, _, _),
+    (   perfiles:aprobo(Perfil, Codigo)
+    ->  Estado = cursada
+    ;   Estado = recomendada
+    ).
 
 tabla_html(Encabezados, Filas, table([class=tabla], [
     thead(Cabecera),

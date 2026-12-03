@@ -11,7 +11,7 @@ test(plan_sin_errores) :-
 
 test(total_de_cursos) :-
     grafo:todos_los_cursos(Cursos),
-    length(Cursos, 42).
+    length(Cursos, 54).
 
 test(todos_los_cursos_incluye_plan_y_optativas) :-
     grafo:todos_los_cursos(Cursos),
@@ -37,7 +37,7 @@ test(aed2_desbloquea_optativa) :-
 
 test(desbloqueo_de_adrian) :-
     grafo:desbloquea(adrian, aed2, N),
-    N =:= 20.
+    N =:= 21.
 
 test(sin_ciclos, [fail]) :-
     grafo:ciclo(_).

@@ -83,9 +83,16 @@ requisito_ingreso(nivelacion).
 %% Cantidad minima de obligatorias aprobadas para iniciar el Trabajo Especial.
 requisito_trabajo_especial(20).
 
-%% Cupos nominales de optativas en el plan (5.o año, 1.er y 2.o cuatrimestre).
-cupo_optativa(5, 1, optativa_i).
-cupo_optativa(5, 2, optativa_ii).
+%% Cupos nominales de optativas: una por periodo, de 1-2 a 5-2.
+cupo_optativa(1, 2, optativa_1_2).
+cupo_optativa(2, 1, optativa_2_1).
+cupo_optativa(2, 2, optativa_2_2).
+cupo_optativa(3, 1, optativa_3_1).
+cupo_optativa(3, 2, optativa_3_2).
+cupo_optativa(4, 1, optativa_4_1).
+cupo_optativa(4, 2, optativa_4_2).
+cupo_optativa(5, 1, optativa_5_1).
+cupo_optativa(5, 2, optativa_5_2).
 
 %% ---------------------------------------------------------------------------
 %% Correlatividades (reconstruidas)

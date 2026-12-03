@@ -3,7 +3,7 @@
 %% Determina que puede cursar un perfil en su cuatrimestre actual:
 %%   - obligatorias del plan (año <= actual, oferta del cuatrimestre,
 %%     prerrequisitos aprobados, no aprobada y no en curso);
-%%   - optativas (desde 4.o año, oferta i/ii y prerrequisitos aprobados);
+%%   - optativas (oferta i/ii y prerrequisitos aprobados);
 %%   - Trabajo Especial (5.o año y 20 obligatorias aprobadas).
 
 :- module(elegibilidad, [
@@ -43,8 +43,6 @@ elegible_optativa(Perfil, Optativa) :-
 elegible_optativa(Perfil, Optativa, Oferta) :-
     optativas:optativa(Optativa, _, _, _, Oferta, Requisitos),
     oferta_actual(Perfil, Oferta),
-    perfiles:anio_actual(Perfil, Anio),
-    Anio >= 4,
     \+ perfiles:aprobo(Perfil, Optativa),
     \+ perfiles:cursa(Perfil, Optativa),
     prerequisitos_ok(Perfil, Requisitos).

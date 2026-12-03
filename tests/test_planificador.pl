@@ -38,12 +38,18 @@ test(planes_incluyen_trabajo_especial) :-
              memberchk(anual(_, [trabajo_especial], 0), Plan)
            )).
 
-test(planes_incluyen_dos_optativas) :-
+test(planes_completan_nueve_optativas) :-
     forall(member(Perfil, [ana, adrian, carla]),
            ( planificador:plan_hasta_egreso(Perfil, Plan),
-             optativas_en_plan(Plan, Optativas),
-             length(Optativas, Cantidad),
-             Cantidad >= 2
+             findall(Optativa,
+                     ( optativas:es_optativa(Optativa),
+                       perfiles:aprobo(Perfil, Optativa)
+                     ),
+                     Aprobadas),
+             optativas_en_plan(Plan, Planificadas),
+             append(Aprobadas, Planificadas, Todas),
+             sort(Todas, Unicas),
+             length(Unicas, 9)
            )).
 
 test(planes_completan_obligatorias) :-

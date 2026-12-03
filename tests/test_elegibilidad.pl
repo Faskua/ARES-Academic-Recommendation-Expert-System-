@@ -17,8 +17,8 @@ test(carla_elegibles) :-
 test(ana_optativas_elegibles) :-
     findall(Optativa, elegibilidad:elegible_optativa(ana, Optativa), Optativas),
     sort(Optativas, Ordenadas),
-    Ordenadas == ['IA-01', 'IA-03', 'INV-01', 'INV-03',
-                  'SIS-01', 'SW-01', 'SW-03', 'TEO-01'].
+    Ordenadas == ['IA-01', 'INV-01', 'INV-03', 'INV-04',
+                  'SIS-01', 'SIS-04', 'SW-03', 'TEO-01', 'TEO-05'].
 
 test(ana_optativa_ia01_en_primer_cuatrimestre) :-
     once(elegibilidad:elegible_optativa(ana, 'IA-01', i)).
@@ -29,9 +29,15 @@ test(ana_optativa_ia01_no_en_segundo_cuatrimestre, [fail]) :-
 test(ana_no_puede_ia02, [fail]) :-
     elegibilidad:elegible_optativa(ana, 'IA-02').
 
-test(adrian_sin_optativas) :-
+test(adrian_optativas_elegibles) :-
     findall(Optativa, elegibilidad:elegible_optativa(adrian, Optativa), Optativas),
-    Optativas == [].
+    sort(Optativas, Ordenadas),
+    Ordenadas == ['IA-03', 'INV-04', 'SIS-04'].
+
+test(carla_optativas_elegibles) :-
+    findall(Optativa, elegibilidad:elegible_optativa(carla, Optativa), Optativas),
+    sort(Optativas, Ordenadas),
+    Ordenadas == ['INV-04', 'SIS-04'].
 
 test(ana_puede_trabajo_especial) :-
     elegibilidad:puede_trabajo_especial(ana).

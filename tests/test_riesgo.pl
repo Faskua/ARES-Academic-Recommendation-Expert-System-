@@ -15,8 +15,11 @@ test(redes_es_cuello_de_botella) :-
 test(prob_es_cuello_de_botella) :-
     riesgo:cuello_botella(prob).
 
-test(md1_no_es_cuello_de_botella, [fail]) :-
+test(md1_es_cuello_de_botella) :-
     riesgo:cuello_botella(md1).
+
+test(calc1_no_es_cuello_de_botella, [fail]) :-
+    riesgo:cuello_botella(calc1).
 
 %% ---------------------------------------------------------------------------
 %% Fecha de egreso
@@ -26,10 +29,10 @@ test(egreso_de_ana) :-
     riesgo:fecha_egreso(ana, 5-2).
 
 test(egreso_de_adrian) :-
-    riesgo:fecha_egreso(adrian, 7-1).
+    riesgo:fecha_egreso(adrian, 9-1).
 
 test(egreso_de_carla) :-
-    riesgo:fecha_egreso(carla, 7-1).
+    riesgo:fecha_egreso(carla, 9-1).
 
 %% ---------------------------------------------------------------------------
 %% Alertas

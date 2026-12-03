@@ -25,7 +25,7 @@ opciones([
     perfil-'Ver datos del perfil',
     avance-'Ver avance academico',
     recomendacion-'Recomendar materias del cuatrimestre',
-    optativas-'Recomendar par de optativas',
+    optativas-'Recomendar optativas por semestre',
     explicacion-'Explicar una materia',
     alertas-'Ver alertas y fecha de egreso',
     guardar-'Guardar el perfil actual',
@@ -121,7 +121,7 @@ mostrar_avance(Perfil) :-
     formato:porcentaje(Porcentaje, PorcentajeTexto),
     format('~nAvance de ~w: ~w~n', [Perfil, PorcentajeTexto]),
     format('Obligatorias aprobadas: ~w de 25~n', [Obligatorias]),
-    format('Optativas aprobadas: ~w de 2~n', [Optativas]).
+    format('Optativas aprobadas: ~w de 9~n', [Optativas]).
 
 mostrar_recomendacion(Perfil) :-
     recomendador:recomendar(Perfil, Seleccion, Creditos),
@@ -137,18 +137,24 @@ mostrar_recomendacion(Perfil) :-
     format('Total: ~w~n', [CreditosTexto]).
 
 mostrar_optativas(Perfil) :-
-    (   selector_optativas:recomendar_par(Perfil, [O1, O2])
-    ->  selector_optativas:puntaje_par(Perfil, O1, O2, Puntaje),
-        findall([Optativa, Nombre, Area],
-                ( member(Optativa, [O1, O2]),
-                  optativas:optativa(Optativa, Nombre, Area, _, _, _)
-                ),
-                Filas),
-        formato:tabla(['Optativa', 'Nombre', 'Area'], Filas, Tabla),
-        format('~nPar de optativas para ~w~n~w~n', [Perfil, Tabla]),
-        format('Puntaje del par: ~w~n', [Puntaje])
-    ;   format('~n~w no tiene optativas elegibles en este cuatrimestre.~n',
-               [Perfil])
+    selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
+    findall([Periodo, Optativa, Nombre, Area, Puntaje, Estado],
+            ( member(optativa_periodo(Anio, Cuatrimestre, Codigo,
+                                      Puntaje, _), Recomendaciones),
+              formato_fecha(Anio-Cuatrimestre, Periodo),
+              fila_optativa(Perfil, Codigo, Optativa, Nombre, Area, Estado)
+            ),
+            Filas),
+    formato:tabla(['Periodo', 'Optativa', 'Nombre', 'Area', 'Puntaje',
+                   'Estado'], Filas, Tabla),
+    format('~nOptativas por semestre para ~w~n~w~n', [Perfil, Tabla]).
+
+fila_optativa(_, sin_optativa, '-', '-', '-', 'sin candidata') :- !.
+fila_optativa(Perfil, Codigo, Codigo, Nombre, Area, Estado) :-
+    optativas:optativa(Codigo, Nombre, Area, _, _, _),
+    (   perfiles:aprobo(Perfil, Codigo)
+    ->  Estado = cursada
+    ;   Estado = recomendada
     ).
 
 mostrar_explicacion(Perfil) :-

@@ -1,23 +1,29 @@
 %% ARES - Pruebas de seleccion de optativas
 
+:- use_module(library(lists)).
+
 :- begin_tests(selector_optativas).
 
 %% ---------------------------------------------------------------------------
-%% Candidatas
+%% Periodos y candidatas
 %% ---------------------------------------------------------------------------
+
+test(periodos_de_la_carrera) :-
+    selector_optativas:periodos_carrera(Periodos),
+    Periodos == [1-2, 2-1, 2-2, 3-1, 3-2, 4-1, 4-2, 5-1, 5-2].
 
 test(elegibles_de_ana) :-
     selector_optativas:optativas_elegibles(ana, Optativas),
-    Optativas == ['IA-01', 'IA-03', 'INV-01', 'INV-03',
-                  'SIS-01', 'SW-01', 'SW-03', 'TEO-01'].
+    Optativas == ['IA-01', 'INV-01', 'INV-03', 'INV-04',
+                  'SIS-01', 'SIS-04', 'SW-03', 'TEO-01', 'TEO-05'].
 
-test(adrian_sin_elegibles) :-
+test(adrian_optativas_elegibles) :-
     selector_optativas:optativas_elegibles(adrian, Optativas),
-    Optativas == [].
+    Optativas == ['IA-03', 'INV-04', 'SIS-04'].
 
-test(carla_sin_elegibles) :-
+test(carla_optativas_elegibles) :-
     selector_optativas:optativas_elegibles(carla, Optativas),
-    Optativas == [].
+    Optativas == ['INV-04', 'SIS-04'].
 
 %% ---------------------------------------------------------------------------
 %% Puntaje individual
@@ -36,49 +42,75 @@ test(optativa_riesgosa_para_adrian) :-
     Puntos =:= 5.
 
 %% ---------------------------------------------------------------------------
-%% Puntaje del par
+%% Puntaje de contexto
 %% ---------------------------------------------------------------------------
 
-test(par_afin_y_misma_area) :-
-    selector_optativas:puntaje_par(ana, 'IA-01', 'IA-03', Puntos),
-    Puntos =:= 40.
+test(contexto_continua_una_cadena) :-
+    selector_optativas:puntaje_contexto(ana, 'IA-02', ['IA-01'], Puntos),
+    Puntos =:= 10.
 
-test(par_con_cadena) :-
-    selector_optativas:puntaje_par(ana, 'IA-01', 'IA-02', Puntos),
-    Puntos =:= 50.
+test(contexto_habilita_una_posterior) :-
+    selector_optativas:puntaje_contexto(ana, 'IA-01', [], Puntos),
+    Puntos =:= 5.
 
-test(par_diverso_para_equilibrar) :-
-    selector_optativas:puntaje_par(carla, 'IA-03', 'SW-03', Puntos),
-    Puntos =:= 25.
-
-test(misma_area_no_bonifica_si_equilibra) :-
-    selector_optativas:puntaje_par(carla, 'IA-01', 'IA-03', Puntos),
+test(contexto_sin_cadena) :-
+    selector_optativas:puntaje_contexto(ana, 'TEO-01', [], Puntos),
     Puntos =:= 0.
 
-test(cadena_para_adrian) :-
-    selector_optativas:puntaje_par(adrian, 'SIS-01', 'SIS-02', Puntos),
-    Puntos =:= 30.
-
-test(par_de_dificultad_alta_para_adrian) :-
-    selector_optativas:puntaje_par(adrian, 'SIS-01', 'TEO-01', Puntos),
-    Puntos =:= -20.
-
 %% ---------------------------------------------------------------------------
-%% Mejor par
+%% Recomendacion de los 9 periodos
 %% ---------------------------------------------------------------------------
 
-test(par_de_ana) :-
-    selector_optativas:recomendar_par(ana, Par),
-    Par == ['IA-01', 'IA-03'].
+test(recomendacion_de_ana) :-
+    selector_optativas:recomendar_semestres(ana, Recomendaciones),
+    codigos(Recomendaciones, Codigos),
+    Codigos == ['SW-04', 'TEC-02', 'SIS-05', 'IA-03', 'SIS-03',
+                'SW-01', 'SW-02', 'IA-01', 'IA-02'].
 
-test(par_de_ana_respeta_oferta) :-
-    selector_optativas:recomendar_par(ana, Par),
-    \+ memberchk('IA-02', Par).
+test(ana_cierra_con_ia) :-
+    selector_optativas:recomendar_semestres(ana, Recomendaciones),
+    last(Recomendaciones, optativa_periodo(5, 2, 'IA-02', 25, [recomendada])).
 
-test(adrian_sin_par, [fail]) :-
-    selector_optativas:recomendar_par(adrian, _).
+test(recomendacion_de_adrian) :-
+    selector_optativas:recomendar_semestres(adrian, Recomendaciones),
+    codigos(Recomendaciones, Codigos),
+    Codigos == ['SW-04', 'TEC-02', 'SIS-05', 'SIS-04', 'SIS-03',
+                'SIS-01', 'SIS-02', 'IA-03', 'SIS-07'].
 
-test(carla_sin_par, [fail]) :-
-    selector_optativas:recomendar_par(carla, _).
+test(recomendacion_de_carla) :-
+    selector_optativas:recomendar_semestres(carla, Recomendaciones),
+    codigos(Recomendaciones, Codigos),
+    Codigos == ['SW-04', 'TEC-02', 'SIS-05', 'SW-03', 'DAT-04',
+                'SW-01', 'SW-02', 'IA-01', 'SW-05'].
+
+test(todos_los_periodos_tienen_optativa) :-
+    forall(member(Perfil, [ana, adrian, carla]),
+           ( selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
+             length(Recomendaciones, 9),
+             \+ member(optativa_periodo(_, _, sin_optativa, _, _),
+                       Recomendaciones)
+           )).
+
+test(recomendaciones_respetan_la_oferta) :-
+    forall(member(Perfil, [ana, adrian, carla]),
+           ( selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
+             forall(member(optativa_periodo(_, Cuatrimestre, Codigo, _, _),
+                           Recomendaciones),
+                    ( optativas:oferta(Codigo, Oferta),
+                      oferta_del_cuatrimestre(Cuatrimestre, Oferta)
+                    ))
+           )).
+
+%% ---------------------------------------------------------------------------
+%% Utilidades
+%% ---------------------------------------------------------------------------
+
+codigos(Recomendaciones, Codigos) :-
+    findall(Codigo,
+            member(optativa_periodo(_, _, Codigo, _, _), Recomendaciones),
+            Codigos).
+
+oferta_del_cuatrimestre(1, i).
+oferta_del_cuatrimestre(2, ii).
 
 :- end_tests(selector_optativas).

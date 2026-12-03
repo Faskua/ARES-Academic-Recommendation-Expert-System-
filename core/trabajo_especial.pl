@@ -1,9 +1,9 @@
 %% ARES - Area sugerida para el Trabajo Especial
 %%
 %% El Trabajo Especial no tiene un area fija: se deriva de las optativas
-%% que el perfil ya aprobo o, si todavia no curso ninguna, del par que el
-%% recomendador sugiere. El area con mas peso se refuerza si coincide con
-%% los intereses declarados (Roadmap, seccion 8.4).
+%% que el perfil ya aprobo o, si todavia no curso ninguna, de la
+%% recomendacion por semestre. El area con mas peso se refuerza si coincide
+%% con los intereses declarados (Roadmap, seccion 8.4).
 %%
 %%   area_trabajo_especial(ana, Area).
 %%
@@ -21,18 +21,17 @@
 %% Optativas de referencia
 %% ---------------------------------------------------------------------------
 
-%% Si ya hay dos optativas aprobadas se usan esas; si no, el par sugerido.
+%% Las 9 optativas de referencia: las aprobadas y las recomendadas.
 optativas_elegidas(Perfil, Optativas) :-
+    elegibilidad:puede_trabajo_especial(Perfil),
+    selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
     findall(Optativa,
-            ( optativas:es_optativa(Optativa),
-              perfiles:aprobo(Perfil, Optativa)
+            ( member(optativa_periodo(_, _, Optativa, _, _), Recomendaciones),
+              Optativa \= sin_optativa
             ),
-            Aprobadas),
-    (   length(Aprobadas, N),
-        N >= 2
-    ->  Optativas = Aprobadas
-    ;   selector_optativas:recomendar_par(Perfil, Optativas)
-    ).
+            Optativas),
+    length(Optativas, N),
+    N >= 2.
 
 %% ---------------------------------------------------------------------------
 %% Area

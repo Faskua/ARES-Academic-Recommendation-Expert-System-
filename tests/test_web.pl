@@ -39,8 +39,8 @@ test(vista_perfil_ana) :-
 
 test(vista_avance_ana) :-
     web:vista(avance, ana, '', Html),
-    contiene(Html, '85.82%'),
-    contiene(Html, '242/282').
+    contiene(Html, '88.64%'),
+    contiene(Html, '312/352').
 
 test(vista_recomendacion_adrian) :-
     web:vista(recomendacion, adrian, '', Html),
@@ -52,7 +52,8 @@ test(vista_optativas_ana) :-
     web:vista(optativas, ana, '', Html),
     contiene(Html, 'IA-01'),
     contiene(Html, 'IA-03'),
-    contiene(Html, '40').
+    contiene(Html, 'cursada'),
+    contiene(Html, '5-2').
 
 test(vista_explicacion_adrian) :-
     web:vista(explicacion, adrian, aed2, Html),
@@ -65,7 +66,7 @@ test(vista_explicacion_sin_curso) :-
 
 test(vista_alertas_carla) :-
     web:vista(alertas, carla, '', Html),
-    contiene(Html, '7-1'),
+    contiene(Html, '9-1'),
     contiene(Html, 'Riesgo de atraso').
 
 test(vista_alertas_ana_sin_riesgos) :-

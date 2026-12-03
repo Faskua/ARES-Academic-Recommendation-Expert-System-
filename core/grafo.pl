@@ -147,9 +147,9 @@ error_plan(conteo_obligatorias(N)) :-
 error_plan(conteo_optativas(N)) :-
     findall(Optativa, optativas:es_optativa(Optativa), Lista),
     length(Lista, N),
-    N =\= 15.
+    N =\= 27.
 
 error_plan(conteo_cupos_optativas(N)) :-
     findall(Cupo, plan:cupo_optativa(_, _, Cupo), Lista),
     length(Lista, N),
-    N =\= 2.
+    N =\= 9.

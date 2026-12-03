@@ -2,7 +2,7 @@
 %%
 %% Calcula creditos, materias aprobadas y porcentaje de avance.
 %% El total del plan incluye la nivelacion, las 25 obligatorias, los
-%% 2 cupos de optativas y el Trabajo Especial (0 creditos en la tabla).
+%% 9 cupos de optativas y el Trabajo Especial (0 creditos en la tabla).
 
 :- module(avance, [
     creditos_aprobados/2,
@@ -72,7 +72,7 @@ optativas_aprobadas(Perfil, N) :-
 trabajo_especial_aprobado(Perfil) :-
     perfiles:aprobo(Perfil, trabajo_especial).
 
-%% items_aprobados/2: 25 obligatorias + 2 optativas + 1 Trabajo Especial.
+%% items_aprobados/2: 25 obligatorias + 9 optativas + 1 Trabajo Especial.
 items_aprobados(Perfil, N) :-
     obligatorias_aprobadas(Perfil, NObligatorias),
     optativas_aprobadas(Perfil, NOptativas),
@@ -82,7 +82,12 @@ items_aprobados(Perfil, N) :-
     ),
     N is NObligatorias + NOptativas + NTE.
 
-items_totales(28).
+items_totales(Total) :-
+    findall(Curso, plan:obligatoria(Curso), Obligatorias),
+    length(Obligatorias, NObligatorias),
+    findall(Cupo, plan:cupo_optativa(_, _, Cupo), Cupos),
+    length(Cupos, NOptativas),
+    Total is NObligatorias + NOptativas + 1.
 
 %% ---------------------------------------------------------------------------
 %% Porcentaje de avance (por creditos)
