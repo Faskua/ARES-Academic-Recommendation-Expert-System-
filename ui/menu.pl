@@ -5,7 +5,7 @@
 %%
 %% El menu trabaja sobre los tres perfiles de demostracion y delega en
 %% los modulos de core/: avance, recomendador, puntuacion, selector de
-%% optativas, explicaciones, riesgo y what-if.
+%% optativas, explicaciones y riesgo.
 
 :- module(menu, [
     menu/0,
@@ -28,7 +28,6 @@ opciones([
     optativas-'Recomendar par de optativas',
     explicacion-'Explicar una materia',
     alertas-'Ver alertas y fecha de egreso',
-    whatif-'Comparar un escenario what-if',
     guardar-'Guardar el perfil actual',
     cargar-'Cargar un perfil guardado',
     salir-'Salir'
@@ -83,8 +82,6 @@ ejecutar(explicacion) :-
     con_perfil(mostrar_explicacion).
 ejecutar(alertas) :-
     con_perfil(mostrar_alertas).
-ejecutar(whatif) :-
-    con_perfil(mostrar_what_if).
 ejecutar(guardar) :-
     con_perfil(mostrar_guardado).
 ejecutar(cargar) :-
@@ -187,50 +184,6 @@ mostrar_alertas(Perfil) :-
                ))
     ).
 
-mostrar_what_if(Perfil) :-
-    writeln(''),
-    writeln('Escenarios disponibles:'),
-    writeln('  max_creditos(N), promedio(N), aprobar(C), desaprobar(C),'),
-    writeln('  cursar(C), recursar(C), postergar(C), interes(A),'),
-    writeln('  agregar_interes(A), sin_interes(A)'),
-    writeln('  Tambien una lista: [max_creditos(25), aprobar(md2)]'),
-    write('Escenario: '),
-    flush_output,
-    read(Escenario),
-    (   what_if:comparar_planes(Perfil, Escenario, Comparacion)
-    ->  mostrar_comparacion(Perfil, Escenario, Comparacion)
-    ;   writeln('Escenario invalido o no planificable.')
-    ).
-
-mostrar_comparacion(Perfil, Escenario,
-                    comparacion(Base, Alternativo,
-                                duracion(DuracionBase, DuracionAlternativa),
-                                diferencia(Diferencia),
-                                materias_afectadas(Afectadas))) :-
-    format('~nComparacion para ~w: ~w~n', [Perfil, Escenario]),
-    periodo_final(Base, EgresoBase),
-    periodo_final(Alternativo, EgresoAlternativo),
-    format('Egreso estimado: base ~w, alternativo ~w~n',
-           [EgresoBase, EgresoAlternativo]),
-    texto_diferencia(Diferencia, DiferenciaTexto),
-    format('Periodos: base ~w, alternativo ~w (~w)~n',
-           [DuracionBase, DuracionAlternativa, DiferenciaTexto]),
-    mostrar_afectadas(Base, Alternativo, Afectadas).
-
-mostrar_afectadas(_, _, []) :-
-    !,
-    writeln('Materias afectadas: ninguna.').
-mostrar_afectadas(Base, Alternativo, Afectadas) :-
-    findall([Curso, Nombre, PeriodoBase, PeriodoAlternativo],
-            ( member(Curso, Afectadas),
-              nombre_curso(Curso, Nombre),
-              periodo_texto(Base, Curso, PeriodoBase),
-              periodo_texto(Alternativo, Curso, PeriodoAlternativo)
-            ),
-            Filas),
-    formato:tabla(['Materia', 'Nombre', 'Base', 'Alternativo'], Filas, Tabla),
-    format('~nMaterias afectadas:~n~w~n', [Tabla]).
-
 alerta_texto(cuello_botella(Curso), Texto) :-
     nombre_curso(Curso, Nombre),
     format(atom(Texto),
@@ -256,37 +209,6 @@ alerta_texto(conflicto_oferta(Curso), Texto) :-
            [Curso, Nombre]).
 alerta_texto(Alerta, Texto) :-
     format(atom(Texto), '~w', [Alerta]).
-
-texto_diferencia(0, 'sin cambios') :- !.
-texto_diferencia(Diferencia, Texto) :-
-    Diferencia > 0,
-    !,
-    format(atom(Texto), '+~w periodo(s)', [Diferencia]).
-texto_diferencia(Diferencia, Texto) :-
-    format(atom(Texto), '~w periodo(s)', [Diferencia]).
-
-periodo_final(Plan, Texto) :-
-    findall(Anio-Cuatrimestre,
-            member(periodo(Anio, Cuatrimestre, _, _), Plan),
-            Fechas),
-    (   Fechas == []
-    ->  Texto = '-'
-    ;   last(Fechas, Anio-Cuatrimestre),
-        formato_fecha(Anio-Cuatrimestre, Texto)
-    ).
-
-periodo_texto(Plan, Curso, Texto) :-
-    (   periodos_de_curso(Plan, Curso, [Anio-Cuatrimestre|_])
-    ->  formato_fecha(Anio-Cuatrimestre, Texto)
-    ;   Texto = '-'
-    ).
-
-periodos_de_curso(Plan, Curso, Fechas) :-
-    findall(Anio-Cuatrimestre,
-            ( member(periodo(Anio, Cuatrimestre, Cursos, _), Plan),
-              memberchk(Curso, Cursos)
-            ),
-            Fechas).
 
 formato_fecha(Anio-Cuatrimestre, Texto) :-
     format(atom(Texto), '~w-~w', [Anio, Cuatrimestre]).

@@ -12,8 +12,7 @@
 :- module(web, [
     servidor/0,
     servidor/1,
-    vista/5,
-    parse_escenario/2,
+    vista/4,
     acciones/1,
     css/1
 ]).
@@ -21,7 +20,6 @@
 :- use_module(library(http/http_server)).
 :- use_module(library(http/http_parameters)).
 :- use_module(library(http/html_write)).
-:- use_module(library(readutil)).
 :- use_module(library(lists)).
 
 :- use_module('formato.pl').
@@ -50,11 +48,10 @@ pagina(Request) :-
     http_parameters(Request, [
         perfil(Perfil, [default(ana), atom]),
         accion(Accion, [default(perfil), atom]),
-        curso(Curso, [default(''), atom]),
-        escenario(TextoEscenario, [default(''), string])
+        curso(Curso, [default(''), atom])
     ]),
-    vista(Accion, Perfil, Curso, TextoEscenario, Contenido),
-    formulario(Perfil, Accion, Curso, TextoEscenario, Formulario),
+    vista(Accion, Perfil, Curso, Contenido),
+    formulario(Perfil, Accion, Curso, Formulario),
     css(Estilo),
     reply_html_page(
         [title('ARES - Recomendacion academica'), style([], Estilo)],
@@ -75,7 +72,7 @@ pagina(Request) :-
 %% Formulario
 %% ---------------------------------------------------------------------------
 
-formulario(Perfil, Accion, Curso, Texto, form([method=get, action='/'], Campos)) :-
+formulario(Perfil, Accion, Curso, form([method=get, action='/'], Campos)) :-
     opciones_perfil(Perfil, Perfiles),
     opciones_accion(Accion, Acciones),
     Campos = [
@@ -86,11 +83,6 @@ formulario(Perfil, Accion, Curso, Texto, form([method=get, action='/'], Campos))
         label([for=curso], 'Materia (para explicacion)'),
         input([type=text, name=curso, id=curso, value=Curso,
                placeholder='aed2'], []),
-        label([for=escenario], 'Escenario (para what-if)'),
-        input([type=text, name=escenario, id=escenario, value=Texto,
-               placeholder='max_creditos(20)'], []),
-        p([class=ayuda],
-          'Escenarios: max_creditos(N), promedio(N), aprobar(C), desaprobar(C), cursar(C), recursar(C), postergar(C), interes(A), agregar_interes(A), sin_interes(A). Tambien se acepta una lista: [max_creditos(25), aprobar(md2)].'),
         button([type=submit, class=boton], 'Consultar')
     ].
 
@@ -105,7 +97,7 @@ opciones_accion(Seleccion, Opciones) :-
 
 acciones([
     perfil, avance, recomendacion, optativas,
-    explicacion, alertas, whatif, plan
+    explicacion, alertas, plan
 ]).
 
 accion_etiqueta(perfil, 'Perfil').
@@ -114,7 +106,6 @@ accion_etiqueta(recomendacion, 'Recomendacion del cuatrimestre').
 accion_etiqueta(optativas, 'Par de optativas').
 accion_etiqueta(explicacion, 'Explicar una materia').
 accion_etiqueta(alertas, 'Alertas y egreso').
-accion_etiqueta(whatif, 'Comparar escenario what-if').
 accion_etiqueta(plan, 'Plan hasta el egreso').
 
 opcion_simple(Seleccion, Valor, option(Atributos, Valor)) :-
@@ -134,17 +125,17 @@ atributos_opcion(Seleccion, Valor, Atributos) :-
 %% Despacho de vistas
 %% ---------------------------------------------------------------------------
 
-vista(Accion, Perfil, Curso, Texto, Contenido) :-
+vista(Accion, Perfil, Curso, Contenido) :-
     (   \+ perfiles:estudiante(Perfil)
     ->  aviso(error, 'Perfil desconocido',
               'Elegi uno de los perfiles disponibles.', Contenido)
     ;   acciones(Acciones), \+ memberchk(Accion, Acciones)
     ->  aviso(error, 'Consulta desconocida',
               'Elegi una consulta del menu.', Contenido)
-    ;   once(vista_accion(Accion, Perfil, Curso, Texto, Crudo))
+    ;   once(vista_accion(Accion, Perfil, Curso, Crudo))
     ->  once(html_contenido(Crudo, Contenido))
     ;   aviso(error, 'Sin resultados',
-              'No hay datos para esa combinacion. Revisa el perfil, la materia o el escenario.',
+              'No hay datos para esa combinacion. Revisa el perfil y la materia.',
               Contenido)
     ).
 
@@ -169,7 +160,7 @@ html_contenido(Termino, Html) :-
     Html =.. [Nombre|ArgumentosHtml].
 html_contenido(Atom, Atom).
 
-vista_accion(perfil, Perfil, _, _, Contenido) :-
+vista_accion(perfil, Perfil, _, Contenido) :-
     perfiles:anio_actual(Perfil, Anio),
     perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
     perfiles:promedio(Perfil, Promedio),
@@ -189,7 +180,7 @@ vista_accion(perfil, Perfil, _, _, Contenido) :-
     ], Tabla),
     Contenido = seccion('Perfil', [Tabla]).
 
-vista_accion(avance, Perfil, _, _, Contenido) :-
+vista_accion(avance, Perfil, _, Contenido) :-
     avance:avance(Perfil, Porcentaje),
     avance:creditos_aprobados(Perfil, Creditos),
     avance:creditos_totales(Totales),
@@ -210,7 +201,7 @@ vista_accion(avance, Perfil, _, _, Contenido) :-
         Tabla
     ]).
 
-vista_accion(recomendacion, Perfil, _, _, Contenido) :-
+vista_accion(recomendacion, Perfil, _, Contenido) :-
     recomendador:recomendar(Perfil, Seleccion, Creditos),
     findall([Curso, Puntaje, CreditosCurso],
             ( member(Curso, Seleccion),
@@ -225,7 +216,7 @@ vista_accion(recomendacion, Perfil, _, _, Contenido) :-
         p([class=destacado], ['Total: ', CreditosTexto])
     ]).
 
-vista_accion(optativas, Perfil, _, _, Contenido) :-
+vista_accion(optativas, Perfil, _, Contenido) :-
     selector_optativas:recomendar_par(Perfil, [O1, O2]),
     selector_optativas:puntaje_par(Perfil, O1, O2, Puntaje),
     findall([Optativa, Nombre, Area],
@@ -239,9 +230,9 @@ vista_accion(optativas, Perfil, _, _, Contenido) :-
         p([class=destacado], ['Puntaje del par: ', Puntaje])
     ]).
 
-vista_accion(explicacion, _, '', _, aviso(info, 'Elegi una materia',
+vista_accion(explicacion, _, '', aviso(info, 'Elegi una materia',
     'Escribi un codigo como aed2 en el campo "Materia" y volve a consultar.')) :- !.
-vista_accion(explicacion, Perfil, Curso, _, Contenido) :-
+vista_accion(explicacion, Perfil, Curso, Contenido) :-
     explicaciones:por_que(Perfil, Curso, Razones),
     Razones \= [],
     findall(li([], Texto),
@@ -255,7 +246,7 @@ vista_accion(explicacion, Perfil, Curso, _, Contenido) :-
         ul([class=razones], Items)
     ]).
 
-vista_accion(alertas, Perfil, _, _, Contenido) :-
+vista_accion(alertas, Perfil, _, Contenido) :-
     riesgo:fecha_egreso(Perfil, Fecha),
     riesgo:alertas(Perfil, Alertas),
     formato_fecha(Fecha, FechaTexto),
@@ -274,15 +265,7 @@ vista_accion(alertas, Perfil, _, _, Contenido) :-
         Detalle
     ]).
 
-vista_accion(whatif, _, _, Texto, aviso(info, 'Escenario invalido',
-    'Ejemplo valido: max_creditos(20). Tambien: [max_creditos(25), aprobar(md2)].')) :-
-    \+ parse_escenario(Texto, _), !.
-vista_accion(whatif, Perfil, _, Texto, Contenido) :-
-    parse_escenario(Texto, Escenario),
-    what_if:comparar_planes(Perfil, Escenario, Comparacion),
-    comparacion_html(Perfil, Escenario, Comparacion, Contenido).
-
-vista_accion(plan, Perfil, _, _, Contenido) :-
+vista_accion(plan, Perfil, _, Contenido) :-
     planificador:plan_hasta_egreso(Perfil, Plan),
     findall(Fila,
             ( member(Elemento, Plan),
@@ -291,88 +274,6 @@ vista_accion(plan, Perfil, _, _, Contenido) :-
             Filas),
     tabla_html(['Periodo', 'Materias', 'Creditos'], Filas, Tabla),
     Contenido = seccion('Plan hasta el egreso', [Tabla]).
-
-%% ---------------------------------------------------------------------------
-%% Comparacion what-if
-%% ---------------------------------------------------------------------------
-
-comparacion_html(Perfil, Escenario,
-                 comparacion(Base, Alternativo,
-                             duracion(DuracionBase, DuracionAlternativa),
-                             diferencia(Diferencia),
-                             materias_afectadas(Afectadas)),
-                 seccion('Comparacion what-if', Contenido)) :-
-    periodo_final(Base, EgresoBase),
-    periodo_final(Alternativo, EgresoAlternativo),
-    texto_diferencia(Diferencia, TextoDiferencia),
-    term_to_atom(Escenario, EscenarioTexto),
-    pares_tabla([
-        'Escenario'-EscenarioTexto,
-        'Egreso base'-EgresoBase,
-        'Egreso alternativo'-EgresoAlternativo,
-        'Periodos'-DuracionBase/DuracionAlternativa,
-        'Diferencia'-TextoDiferencia
-    ], Resumen),
-    afectadas_html(Base, Alternativo, Afectadas, AfectadasHtml),
-    Contenido = [p([], ['Comparacion para ', Perfil]), Resumen, AfectadasHtml].
-
-afectadas_html(_, _, [], p([], 'Materias afectadas: ninguna.')) :- !.
-afectadas_html(Base, Alternativo, Afectadas, Contenido) :-
-    findall([Curso, Nombre, PeriodoBase, PeriodoAlternativo],
-            ( member(Curso, Afectadas),
-              nombre_curso(Curso, Nombre),
-              periodo_texto(Base, Curso, PeriodoBase),
-              periodo_texto(Alternativo, Curso, PeriodoAlternativo)
-            ),
-            Filas),
-    tabla_html(['Materia', 'Nombre', 'Base', 'Alternativo'], Filas, Tabla),
-    Contenido = seccion('Materias afectadas', [Tabla]).
-
-%% ---------------------------------------------------------------------------
-%% Parseo seguro de escenarios
-%% ---------------------------------------------------------------------------
-
-parse_escenario(Texto, Escenario) :-
-    atom_string(Atom, Texto),
-    catch(read_term_from_atom(Atom, Term, [syntax_errors(error)]), _, fail),
-    validar_escenario(Term),
-    Escenario = Term,
-    !.
-
-validar_escenario(Lista) :-
-    is_list(Lista),
-    !,
-    Lista \== [],
-    maplist(validar_cambio, Lista).
-validar_escenario(Cambio) :-
-    validar_cambio(Cambio).
-
-validar_cambio(Term) :-
-    compound(Term),
-    functor(Term, Nombre, 1),
-    memberchk(Nombre, [max_creditos, promedio, anio_actual,
-                       cuatrimestre_actual, objetivo, interes,
-                       agregar_interes, sin_interes, aprobar, desaprobar,
-                       cursar, recursar, postergar]),
-    arg(1, Term, Valor),
-    validar_valor(Nombre, Valor),
-    !.
-
-validar_valor(Nombre, Valor) :-
-    (   Nombre == max_creditos
-    ->  number(Valor), Valor > 0
-    ;   Nombre == promedio
-    ->  number(Valor), Valor >= 0, Valor =< 10
-    ;   Nombre == anio_actual
-    ->  integer(Valor), Valor >= 0, Valor =< 20
-    ;   Nombre == cuatrimestre_actual
-    ->  integer(Valor), memberchk(Valor, [1, 2])
-    ;   Nombre == objetivo
-    ->  memberchk(Valor, [especializarse, equilibrar, graduarse])
-    ;   memberchk(Nombre, [aprobar, desaprobar, cursar, recursar, postergar])
-    ->  catch(grafo:es_curso(Valor), _, fail)
-    ;   atom(Valor), Valor \== ''
-    ).
 
 %% ---------------------------------------------------------------------------
 %% Ayudas de presentacion
@@ -435,37 +336,6 @@ alerta_texto(Alerta, Texto) :-
 alerta_clase(riesgo_atraso(_), alerta).
 alerta_clase(sobrecarga(_, _), alerta).
 alerta_clase(_, aviso).
-
-texto_diferencia(0, 'sin cambios') :- !.
-texto_diferencia(Diferencia, Texto) :-
-    Diferencia > 0,
-    !,
-    format(atom(Texto), '+~w periodo(s)', [Diferencia]).
-texto_diferencia(Diferencia, Texto) :-
-    format(atom(Texto), '~w periodo(s)', [Diferencia]).
-
-periodo_final(Plan, Texto) :-
-    findall(Anio-Cuatrimestre,
-            member(periodo(Anio, Cuatrimestre, _, _), Plan),
-            Fechas),
-    (   Fechas == []
-    ->  Texto = '-'
-    ;   last(Fechas, Anio-Cuatrimestre),
-        formato_fecha(Anio-Cuatrimestre, Texto)
-    ).
-
-periodo_texto(Plan, Curso, Texto) :-
-    (   periodos_de_curso(Plan, Curso, [Anio-Cuatrimestre|_])
-    ->  formato_fecha(Anio-Cuatrimestre, Texto)
-    ;   Texto = '-'
-    ).
-
-periodos_de_curso(Plan, Curso, Fechas) :-
-    findall(Anio-Cuatrimestre,
-            ( member(periodo(Anio, Cuatrimestre, Cursos, _), Plan),
-              memberchk(Curso, Cursos)
-            ),
-            Fechas).
 
 formato_fecha(Anio-Cuatrimestre, Texto) :-
     format(atom(Texto), '~w-~w', [Anio, Cuatrimestre]).
