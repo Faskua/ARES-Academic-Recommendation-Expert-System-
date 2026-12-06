@@ -2,26 +2,11 @@
 
 Sistema experto en Prolog para recomendar asignaturas y planificar el avance académico de estudiantes de Ciencias de la Computación.
 
-- **Plan base:** FaMAF–UNC, 29 espacios curriculares (`PlanEstudio.md`).
-- **Estado:** Proyecto completo (fases 0–5); 160 pruebas PLUnit en verde; CLI e interfaz web.
-- **Roadmap:** documento local de trabajo (no versionado).
+- **Plan base:** 25 asignaturas obligatorias 9 optativas a elegir.
 
 ## Requisitos
 
 - **SWI-Prolog 10.x**
-
-En este equipo se instaló **SWI-Prolog 10.1.20** en:
-
-```
-C:\Users\Lenovo\AppData\Local\Programs\SWI-Prolog
-```
-
-El directorio `bin` ya está agregado al `PATH` del usuario. Si `swipl` no se reconoce en una terminal abierta antes de la instalación, cerrarla y abrir una nueva. Como alternativa:
-
-```powershell
-$env:Path += ";C:\Users\Lenovo\AppData\Local\Programs\SWI-Prolog\bin"
-swipl --version
-```
 
 ## Cómo cargar el proyecto
 
