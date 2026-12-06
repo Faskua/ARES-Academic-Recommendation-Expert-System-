@@ -20,10 +20,10 @@ test(ana_optativas_elegibles) :-
     Ordenadas == ['IA-01', 'INV-01', 'INV-03', 'INV-04',
                   'SIS-01', 'SIS-04', 'SW-03', 'TEO-01', 'TEO-05'].
 
-test(ana_optativa_ia01_en_primer_cuatrimestre) :-
+test(ana_optativa_ia01_en_primer_semestre) :-
     once(elegibilidad:elegible_optativa(ana, 'IA-01', i)).
 
-test(ana_optativa_ia01_no_en_segundo_cuatrimestre, [fail]) :-
+test(ana_optativa_ia01_no_en_segundo_semestre, [fail]) :-
     elegibilidad:elegible_optativa(ana, 'IA-01', ii).
 
 test(ana_no_puede_ia02, [fail]) :-

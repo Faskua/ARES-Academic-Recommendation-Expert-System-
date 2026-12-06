@@ -2,7 +2,7 @@
 %%
 %%   alertas(Perfil, Alertas)
 %%   cuello_botella(Curso)
-%%   fecha_egreso(Perfil, Anio-Cuatrimestre)
+%%   fecha_egreso(Perfil, Anio-Semestre)
 %%
 %% Las alertas se calculan sobre el plan proyectado por planificador/2.
 %% Un cuello de botella es una materia que habilita directamente 3 o mas
@@ -42,13 +42,13 @@ fecha_egreso(Perfil, Fecha) :-
     (   ultima_fecha(Plan, Fecha)
     ->  true
     ;   perfiles:anio_actual(Perfil, Anio),
-        perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
-        Fecha = Anio-Cuatrimestre
+        perfiles:semestre_actual(Perfil, Semestre),
+        Fecha = Anio-Semestre
     ).
 
 ultima_fecha(Plan, Fecha) :-
-    findall(Anio-Cuatrimestre,
-            member(periodo(Anio, Cuatrimestre, _, _), Plan),
+    findall(Anio-Semestre,
+            member(periodo(Anio, Semestre, _, _), Plan),
             Fechas),
     Fechas \= [],
     last(Fechas, Fecha).
@@ -71,9 +71,9 @@ alerta(Perfil, Plan, materia_critica_sin_aprobar(Curso)) :-
     cuello_botella(Curso),
     \+ curso_en_primer_periodo(Plan, Curso).
 
-alerta(Perfil, Plan, sobrecarga(Anio-Cuatrimestre, Creditos)) :-
+alerta(Perfil, Plan, sobrecarga(Anio-Semestre, Creditos)) :-
     perfiles:max_creditos(Perfil, Maximo),
-    member(periodo(Anio, Cuatrimestre, _, Creditos), Plan),
+    member(periodo(Anio, Semestre, _, Creditos), Plan),
     Creditos > Maximo.
 
 alerta(Perfil, Plan, riesgo_atraso(Perfil)) :-

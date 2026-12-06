@@ -62,7 +62,7 @@ Perfil: ana.
 Salida esperada:
 
 ```text
-Perfil ana: ano 5, cuatrimestre 1
+Perfil ana: ano 5, semestre 1
 Promedio: 8.5
 Carga maxima: 30 creditos
 Intereses: ia
@@ -111,7 +111,7 @@ Salida esperada:
 
 ```text
 Por que is2 para ana:
-  - esta en tu año y cuatrimestre nominal (año 5, cuatrimestre 1)
+  - esta en tu año y semestre nominal (año 5, semestre 1)
 ```
 
 **Decir:** la explicación sale del mismo detalle que produce el puntaje, así nunca se contradicen.

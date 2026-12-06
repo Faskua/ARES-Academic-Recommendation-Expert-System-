@@ -81,7 +81,7 @@ main.pl
 | Créditos totales | 352 |
 | Cursos en el grafo | 54 |
 
-Cada materia registra año, cuatrimestre, créditos, horas, área y dificultad.
+Cada materia registra año, semestre, créditos, horas, área y dificultad.
 
 > Aclarar: correlatividades reconstruidas, no oficiales.
 
@@ -89,7 +89,7 @@ Cada materia registra año, cuatrimestre, créditos, horas, área y dificultad.
 
 ## 6. Elegibilidad y puntuación
 
-**Elegible:** año ≤ actual, oferta del cuatrimestre, prerrequisitos aprobados, no aprobada ni en curso.
+**Elegible:** año ≤ actual, oferta del semestre, prerrequisitos aprobados, no aprobada ni en curso.
 
 **Puntaje:**
 
@@ -97,7 +97,7 @@ Cada materia registra año, cuatrimestre, créditos, horas, área y dificultad.
 |---:|---|
 | +40 | Desbloquea ≥ 3 materias |
 | +25 | Desbloquea 1–2 materias |
-| +20 | Año/cuatrimestre nominal |
+| +20 | Año/semestre nominal |
 | +15 | Requisito de un año posterior |
 | +10 | Afinidad con intereses |
 | +10 | Materia liviana con carga exigente |
@@ -149,12 +149,12 @@ Ana → 7 cursadas + `IA-01` → `IA-02`
 
 ---
 
-## 9. Planificador multsemestre
+## 9. Planificador multisemestre
 
 Estado simulado:
 
 ```
-estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, Te)
+estado(Anio, Semestre, Aprobadas, Cursando, Optativas, Te)
 ```
 
 Cada período:
@@ -162,7 +162,7 @@ Cada período:
 1. prepara el Trabajo Especial;
 2. selecciona obligatorias por puntaje;
 3. agrega como máximo una optativa;
-4. avanza de cuatrimestre.
+4. avanza de semestre.
 
 La optativa es un punto de retroceso. Límite: 30 períodos.
 

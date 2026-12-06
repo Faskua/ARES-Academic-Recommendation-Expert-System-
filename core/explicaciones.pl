@@ -48,10 +48,10 @@ texto(desbloquea(N, Cursos), Texto) :-
                [N, Mostrados])
     ).
 
-texto(materia_nominal(Anio, Cuatrimestre), Texto) :-
+texto(materia_nominal(Anio, Semestre), Texto) :-
     format(atom(Texto),
-           'esta en tu año y cuatrimestre nominal (año ~w, cuatrimestre ~w)',
-           [Anio, Cuatrimestre]).
+           'esta en tu año y semestre nominal (año ~w, semestre ~w)',
+           [Anio, Semestre]).
 
 texto(requisito_de(Futuro), Texto) :-
     format(atom(Texto),

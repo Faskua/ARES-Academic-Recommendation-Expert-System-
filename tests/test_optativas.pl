@@ -94,10 +94,10 @@ test(todos_los_periodos_tienen_optativa) :-
 test(recomendaciones_respetan_la_oferta) :-
     forall(member(Perfil, [ana, adrian, carla]),
            ( selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
-             forall(member(optativa_periodo(_, Cuatrimestre, Codigo, _, _),
+             forall(member(optativa_periodo(_, Semestre, Codigo, _, _),
                            Recomendaciones),
                     ( optativas:oferta(Codigo, Oferta),
-                      oferta_del_cuatrimestre(Cuatrimestre, Oferta)
+                      oferta_del_semestre(Semestre, Oferta)
                     ))
            )).
 
@@ -110,7 +110,7 @@ codigos(Recomendaciones, Codigos) :-
             member(optativa_periodo(_, _, Codigo, _, _), Recomendaciones),
             Codigos).
 
-oferta_del_cuatrimestre(1, i).
-oferta_del_cuatrimestre(2, ii).
+oferta_del_semestre(1, i).
+oferta_del_semestre(2, ii).
 
 :- end_tests(selector_optativas).

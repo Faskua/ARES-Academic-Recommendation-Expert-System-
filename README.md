@@ -65,7 +65,7 @@ Consultas de ejemplo:
 % Materias aprobadas por un perfil
 ?- perfiles:aprobo(ana, C).
 
-% Materias elegibles este cuatrimestre
+% Materias elegibles este semestre
 ?- elegibilidad:elegible(adrian, C).
 
 % Qué desbloquea una materia
@@ -77,7 +77,7 @@ Consultas de ejemplo:
 % Puntaje de una materia
 ?- puntuacion:puntaje(adrian, aed2, Puntos).
 
-% Recomendación para el cuatrimestre actual
+% Recomendación para el semestre actual
 ?- recomendador:recomendar(adrian, Materias, Creditos).
 
 % Por qué se recomienda una materia
@@ -89,9 +89,9 @@ Consultas de ejemplo:
 ?- selector_optativas:recomendar_semestres(ana, Recomendaciones).
 ?- trabajo_especial:area_trabajo_especial(ana, Area).
 
-% Plan multsemestre hasta el egreso y carga de un cuatrimestre
+% Plan multisemestre hasta el egreso y carga de un semestre
 ?- planificador:plan_hasta_egreso(ana, Plan).
-?- planificador:plan_cuatrimestre(ana, 5-1, Cursos).
+?- planificador:plan_semestre(ana, 5-1, Cursos).
 
 % Alertas, cuellos de botella y fecha estimada de egreso
 ?- riesgo:alertas(adrian, Alertas).
@@ -127,7 +127,7 @@ Las alertas son:
 swipl main.pl
 ```
 
-El menú permite ver el perfil, el avance, la recomendación del cuatrimestre,
+El menú permite ver el perfil, el avance, la recomendación del semestre,
 las optativas recomendadas para los 9 períodos, la explicación de una materia
 y las alertas de riesgo con la fecha estimada de egreso.
 
@@ -184,7 +184,7 @@ core/
   explicaciones.pl Razones y texto de cada recomendación.
   optativas.pl     Recomendación de una optativa por período (selector_optativas).
   trabajo_especial.pl Área sugerida para el Trabajo Especial.
-  planificador.pl  Plan multsemestre hasta el egreso.
+  planificador.pl  Plan multisemestre hasta el egreso.
   riesgo.pl        Alertas, cuellos de botella y fecha de egreso.
 ui/
   menu.pl          Menú interactivo de la CLI.

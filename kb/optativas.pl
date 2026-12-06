@@ -4,7 +4,7 @@
 %% un catalogo coherente con las areas del plan. Ver Roadmap.md, seccion 10.
 %%
 %% optativa(Codigo, Nombre, Area, Dificultad, Oferta, Prerrequisitos)
-%%   Oferta: i | ii (cuatrimestre en que se dicta)
+%%   Oferta: i | ii (semestre en que se dicta)
 %%   Prerrequisitos: codigos de materias del plan o de otras optativas
 %%
 %% El catalogo tiene 27 optativas. Con una por periodo, las 9 materias
@@ -106,8 +106,8 @@ area_optativa(Cod, Area) :-
 dificultad_optativa(Cod, Nivel) :-
     optativa(Cod, _, _, Nivel, _, _).
 
-oferta(Cod, Cuatrimestre) :-
-    optativa(Cod, _, _, _, Cuatrimestre, _).
+oferta(Cod, Semestre) :-
+    optativa(Cod, _, _, _, Semestre, _).
 
 prerrequisito_optativa(Optativa, Requisito) :-
     optativa(Optativa, _, _, _, _, Requisitos),

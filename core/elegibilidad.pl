@@ -1,7 +1,7 @@
 %% ARES - Elegibilidad de materias
 %%
-%% Determina que puede cursar un perfil en su cuatrimestre actual:
-%%   - obligatorias del plan (año <= actual, oferta del cuatrimestre,
+%% Determina que puede cursar un perfil en su semestre actual:
+%%   - obligatorias del plan (año <= actual, oferta del semestre,
 %%     prerrequisitos aprobados, no aprobada y no en curso);
 %%   - optativas (oferta i/ii y prerrequisitos aprobados);
 %%   - Trabajo Especial (5.o año y 20 obligatorias aprobadas).
@@ -23,8 +23,8 @@ elegible(Perfil, Curso) :-
     plan:anio_nominal(Curso, AnioCurso),
     perfiles:anio_actual(Perfil, AnioActual),
     AnioCurso =< AnioActual,
-    plan:cuatrimestre_nominal(Curso, Cuatrimestre),
-    perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
+    plan:semestre_nominal(Curso, Semestre),
+    perfiles:semestre_actual(Perfil, Semestre),
     \+ perfiles:aprobo(Perfil, Curso),
     \+ perfiles:cursa(Perfil, Curso),
     prerequisitos_plan_ok(Perfil, Curso).
@@ -48,9 +48,9 @@ elegible_optativa(Perfil, Optativa, Oferta) :-
     prerequisitos_ok(Perfil, Requisitos).
 
 oferta_actual(Perfil, i) :-
-    perfiles:cuatrimestre_actual(Perfil, 1).
+    perfiles:semestre_actual(Perfil, 1).
 oferta_actual(Perfil, ii) :-
-    perfiles:cuatrimestre_actual(Perfil, 2).
+    perfiles:semestre_actual(Perfil, 2).
 
 %% ---------------------------------------------------------------------------
 %% Requisitos en general

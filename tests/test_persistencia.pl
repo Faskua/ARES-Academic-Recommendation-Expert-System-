@@ -18,7 +18,7 @@ persistencia_test_archivo(Archivo) :-
 persistencia_test_crear :-
     assertz(perfiles:estudiante(prueba)),
     assertz(perfiles:anio_actual(prueba, 3)),
-    assertz(perfiles:cuatrimestre_actual(prueba, 1)),
+    assertz(perfiles:semestre_actual(prueba, 1)),
     assertz(perfiles:promedio(prueba, 7.5)),
     assertz(perfiles:max_creditos(prueba, 20)),
     assertz(perfiles:objetivo(prueba, graduarse)),
@@ -29,7 +29,7 @@ persistencia_test_crear :-
 persistencia_test_borrar_hechos :-
     retractall(perfiles:estudiante(prueba)),
     retractall(perfiles:anio_actual(prueba, _)),
-    retractall(perfiles:cuatrimestre_actual(prueba, _)),
+    retractall(perfiles:semestre_actual(prueba, _)),
     retractall(perfiles:promedio(prueba, _)),
     retractall(perfiles:max_creditos(prueba, _)),
     retractall(perfiles:objetivo(prueba, _)),
@@ -73,7 +73,7 @@ test(guardar_y_recargar, [cleanup(persistencia_test_limpiar)]) :-
     persistencia:cargar(prueba, Archivo),
     perfiles:estudiante(prueba),
     perfiles:anio_actual(prueba, 3),
-    perfiles:cuatrimestre_actual(prueba, 1),
+    perfiles:semestre_actual(prueba, 1),
     perfiles:promedio(prueba, 7.5),
     perfiles:max_creditos(prueba, 20),
     perfiles:objetivo(prueba, graduarse),

@@ -61,7 +61,7 @@ asegurar_directorio(Archivo) :-
 hechos(Perfil, Hechos) :-
     perfiles:estudiante(Perfil),
     perfiles:anio_actual(Perfil, Anio),
-    perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
+    perfiles:semestre_actual(Perfil, Semestre),
     perfiles:promedio(Perfil, Promedio),
     perfiles:max_creditos(Perfil, Maximo),
     perfiles:objetivo(Perfil, Objetivo),
@@ -70,7 +70,7 @@ hechos(Perfil, Hechos) :-
     findall(cursa(Perfil, Curso), perfiles:cursa(Perfil, Curso), Cursando),
     findall(recursa(Perfil, Curso), perfiles:recursa(Perfil, Curso), Recursadas),
     append([Intereses, Aprobadas, Cursando, Recursadas], Extras),
-    Hechos = [perfil(Perfil, Anio, Cuatrimestre, Promedio, Maximo, Objetivo)|Extras].
+    Hechos = [perfil(Perfil, Anio, Semestre, Promedio, Maximo, Objetivo)|Extras].
 
 %% ---------------------------------------------------------------------------
 %% Guardar
@@ -118,10 +118,10 @@ bucle_hechos(Stream) :-
         bucle_hechos(Stream)
     ).
 
-cargar_hecho(perfil(Perfil, Anio, Cuatrimestre, Promedio, Maximo, Objetivo)) :-
+cargar_hecho(perfil(Perfil, Anio, Semestre, Promedio, Maximo, Objetivo)) :-
     assertz(perfiles:estudiante(Perfil)),
     assertz(perfiles:anio_actual(Perfil, Anio)),
-    assertz(perfiles:cuatrimestre_actual(Perfil, Cuatrimestre)),
+    assertz(perfiles:semestre_actual(Perfil, Semestre)),
     assertz(perfiles:promedio(Perfil, Promedio)),
     assertz(perfiles:max_creditos(Perfil, Maximo)),
     assertz(perfiles:objetivo(Perfil, Objetivo)).
@@ -140,7 +140,7 @@ cargar_hecho(_Otro) :-
 retractar_perfil(Perfil) :-
     retractall(perfiles:estudiante(Perfil)),
     retractall(perfiles:anio_actual(Perfil, _)),
-    retractall(perfiles:cuatrimestre_actual(Perfil, _)),
+    retractall(perfiles:semestre_actual(Perfil, _)),
     retractall(perfiles:promedio(Perfil, _)),
     retractall(perfiles:max_creditos(Perfil, _)),
     retractall(perfiles:objetivo(Perfil, _)),

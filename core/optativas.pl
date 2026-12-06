@@ -13,7 +13,7 @@
 %% para los periodos siguientes (por ejemplo, IA-01 habilita IA-02).
 %%
 %%   recomendar_semestres(Perfil, Recomendaciones)
-%%   candidatas_periodo(Perfil, Cuatrimestre, Aprobadas, Candidatas)
+%%   candidatas_periodo(Perfil, Semestre, Aprobadas, Candidatas)
 %%   optativas_elegibles(Perfil, Optativas)
 
 :- module(selector_optativas, [
@@ -92,10 +92,10 @@ puntaje_total(Perfil, Optativa, Aprobadas, Puntos) :-
 %% ---------------------------------------------------------------------------
 
 %% Aprobadas incluye las materias del plan y las optativas ya cursadas.
-candidatas_periodo(Perfil, Cuatrimestre, Aprobadas, Candidatas) :-
+candidatas_periodo(Perfil, Semestre, Aprobadas, Candidatas) :-
     findall(Puntaje-Optativa,
             ( optativas:optativa(Optativa, _, _, _, Oferta, Requisitos),
-              oferta_del_cuatrimestre(Cuatrimestre, Oferta),
+              oferta_del_semestre(Semestre, Oferta),
               \+ memberchk(Optativa, Aprobadas),
               forall(member(Requisito, Requisitos),
                      memberchk(Requisito, Aprobadas)),
@@ -104,8 +104,8 @@ candidatas_periodo(Perfil, Cuatrimestre, Aprobadas, Candidatas) :-
             Puntuadas),
     predsort(compare_candidata, Puntuadas, Candidatas).
 
-oferta_del_cuatrimestre(1, i).
-oferta_del_cuatrimestre(2, ii).
+oferta_del_semestre(1, i).
+oferta_del_semestre(2, ii).
 
 %% Mayor puntaje primero; a igual puntaje, orden alfabetico del codigo.
 compare_candidata(Orden, P1-O1, P2-O2) :-
@@ -134,20 +134,20 @@ recomendar_semestres(Perfil, Recomendaciones) :-
                         Recomendaciones).
 
 recomendar_periodos(_, [], _, _, []).
-recomendar_periodos(Perfil, [Anio-Cuatrimestre|Resto],
+recomendar_periodos(Perfil, [Anio-Semestre|Resto],
                     AprobadasOptativas, Asignadas,
                     [Entrada|Entradas]) :-
-    cursos_nominales_hasta(Anio-Cuatrimestre, CursosPlan),
+    cursos_nominales_hasta(Anio-Semestre, CursosPlan),
     append(CursosPlan, Asignadas, Disponibles0),
     sort(Disponibles0, Disponibles),
-    elegir_optativa(Perfil, Anio-Cuatrimestre, Disponibles,
+    elegir_optativa(Perfil, Anio-Semestre, Disponibles,
                     AprobadasOptativas, Asignadas, Eleccion),
     (   Eleccion = optativa(Optativa, Puntaje, Razones)
-    ->  Entrada = optativa_periodo(Anio, Cuatrimestre, Optativa,
+    ->  Entrada = optativa_periodo(Anio, Semestre, Optativa,
                                    Puntaje, Razones),
         Asignadas1 = [Optativa|Asignadas]
-    ;   sin_optativa(Anio, Cuatrimestre, Puntaje, Razones),
-        Entrada = optativa_periodo(Anio, Cuatrimestre, sin_optativa,
+    ;   sin_optativa(Anio, Semestre, Puntaje, Razones),
+        Entrada = optativa_periodo(Anio, Semestre, sin_optativa,
                                    Puntaje, Razones),
         Asignadas1 = Asignadas
     ),
@@ -155,19 +155,19 @@ recomendar_periodos(Perfil, [Anio-Cuatrimestre|Resto],
                         Entradas).
 
 %% Entrada de relleno para un periodo que no tiene candidata.
-sin_optativa(Anio, Cuatrimestre, 0, [sin_candidata]) :-
+sin_optativa(Anio, Semestre, 0, [sin_candidata]) :-
     periodos_carrera(Periodos),
-    memberchk(Anio-Cuatrimestre, Periodos).
+    memberchk(Anio-Semestre, Periodos).
 
 %% Primero se ubican las optativas que el perfil ya aprobo (estado cursada);
 %% si no hay ninguna elegible, se recomienda la mejor candidata nueva.
-elegir_optativa(Perfil, _-Cuatrimestre, Disponibles,
+elegir_optativa(Perfil, _-Semestre, Disponibles,
                 AprobadasOptativas, Asignadas, Eleccion) :-
     findall(Puntaje-Optativa,
             ( member(Optativa, AprobadasOptativas),
               \+ memberchk(Optativa, Asignadas),
               optativas:optativa(Optativa, _, _, _, Oferta, Requisitos),
-              oferta_del_cuatrimestre(Cuatrimestre, Oferta),
+              oferta_del_semestre(Semestre, Oferta),
               forall(member(Requisito, Requisitos),
                      memberchk(Requisito, Disponibles)),
               puntaje_total(Perfil, Optativa, Disponibles, Puntaje)
@@ -176,7 +176,7 @@ elegir_optativa(Perfil, _-Cuatrimestre, Disponibles,
     predsort(compare_candidata, AprobadasPuntuadas, OrdenadasAprobadas),
     (   mejor_candidata(OrdenadasAprobadas, Puntaje, Optativa)
     ->  Eleccion = optativa(Optativa, Puntaje, [cursada])
-    ;   candidatas_periodo(Perfil, Cuatrimestre, Disponibles, Candidatas),
+    ;   candidatas_periodo(Perfil, Semestre, Disponibles, Candidatas),
         mejor_candidata(Candidatas, Puntaje, Optativa)
     ->  Eleccion = optativa(Optativa, Puntaje, [recomendada])
     ;   Eleccion = sin_optativa
@@ -189,12 +189,12 @@ mejor_candidata(Puntuadas, Puntaje, Optativa) :-
 %% Materias del plan que ya estarian disponibles en el periodo nominal.
 %% Se usa el avance nominal para que la tabla sea util tambien para los
 %% perfiles atrasados; el planificador, en cambio, usa el estado real.
-cursos_nominales_hasta(Anio-Cuatrimestre, Cursos) :-
+cursos_nominales_hasta(Anio-Semestre, Cursos) :-
     findall(Curso,
-            ( plan:asignatura(Curso, _, AnioCurso, CuatCurso, _, _, _, _, _),
+            ( plan:asignatura(Curso, _, AnioCurso, SemCurso, _, _, _, _, _),
               (   AnioCurso < Anio
               ;   AnioCurso =:= Anio,
-                  CuatCurso =< Cuatrimestre
+                  SemCurso =< Semestre
               )
             ),
             Cursos).

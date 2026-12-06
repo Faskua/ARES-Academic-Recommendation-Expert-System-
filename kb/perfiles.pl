@@ -11,7 +11,7 @@
 :- module(perfiles, [
     estudiante/1,
     anio_actual/2,
-    cuatrimestre_actual/2,
+    semestre_actual/2,
     promedio/2,
     max_creditos/2,
     objetivo/2,
@@ -23,13 +23,13 @@
 
 %% Los hechos de los perfiles se pueden modificar al cargar un perfil
 %% guardado desde la CLI (ui/persistencia.pl).
-:- dynamic estudiante/1, anio_actual/2, cuatrimestre_actual/2,
+:- dynamic estudiante/1, anio_actual/2, semestre_actual/2,
            promedio/2, max_creditos/2, objetivo/2, interes/2,
            aprobo/2, cursa/2, recursa/2.
 
 %% Los hechos están agrupados por estudiante para facilitar la lectura,
 %% por eso los predicados no son contiguos.
-:- discontiguous estudiante/1, anio_actual/2, cuatrimestre_actual/2,
+:- discontiguous estudiante/1, anio_actual/2, semestre_actual/2,
                promedio/2, max_creditos/2, objetivo/2, interes/2,
                aprobo/2, recursa/2.
 
@@ -38,7 +38,7 @@
 %% ---------------------------------------------------------------------------
 estudiante(ana).
 anio_actual(ana, 5).
-cuatrimestre_actual(ana, 1).
+semestre_actual(ana, 1).
 promedio(ana, 8.5).
 max_creditos(ana, 30).
 objetivo(ana, especializarse).
@@ -80,11 +80,11 @@ aprobo(ana, 'SW-02').
 
 %% ---------------------------------------------------------------------------
 %% Adrian: 3.er año, recursa AED II, trabaja 30 hs/semana.
-%% Aprueba hasta 2.o año, 1.er cuatrimestre, incluida Probabilidad.
+%% Aprueba hasta 2.o año, 1.er semestre, incluida Probabilidad.
 %% ---------------------------------------------------------------------------
 estudiante(adrian).
 anio_actual(adrian, 3).
-cuatrimestre_actual(adrian, 1).
+semestre_actual(adrian, 1).
 promedio(adrian, 6.5).
 max_creditos(adrian, 20).
 objetivo(adrian, graduarse).
@@ -111,11 +111,11 @@ recursa(adrian, aed2).
 
 %% ---------------------------------------------------------------------------
 %% Carla: 3.er año, atrasada, recursa AED II y Probabilidad.
-%% Aprueba hasta 2.o año, 1.er cuatrimestre.
+%% Aprueba hasta 2.o año, 1.er semestre.
 %% ---------------------------------------------------------------------------
 estudiante(carla).
 anio_actual(carla, 3).
-cuatrimestre_actual(carla, 1).
+semestre_actual(carla, 1).
 promedio(carla, 7.0).
 max_creditos(carla, 25).
 objetivo(carla, equilibrar).

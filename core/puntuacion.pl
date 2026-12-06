@@ -5,7 +5,7 @@
 %%
 %%   +40  desbloquea 3 o mas materias pendientes
 %%   +25  desbloquea 1 o 2 materias pendientes
-%%   +20  esta en el ano/cuatrimestre nominal del perfil
+%%   +20  esta en el ano/semestre nominal del perfil
 %%   +15  es prerrequisito directo de una materia de un ano posterior
 %%   +10  coincide con los intereses del perfil
 %%   +10  materia liviana cuando la carga ya es exigente
@@ -78,13 +78,13 @@ regla(Perfil, Curso, _, Puntos, desbloquea(N, Cursos)) :-
     ;   Puntos = 25
     ).
 
-%% +20: la materia pertenece al ano y cuatrimestre que cursa el perfil.
-regla(Perfil, Curso, _, 20, materia_nominal(Anio, Cuatrimestre)) :-
+%% +20: la materia pertenece al ano y semestre que cursa el perfil.
+regla(Perfil, Curso, _, 20, materia_nominal(Anio, Semestre)) :-
     perfiles:anio_actual(Perfil, AnioActual),
     plan:anio_nominal(Curso, Anio),
     Anio =< AnioActual,
-    perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
-    plan:cuatrimestre_nominal(Curso, Cuatrimestre).
+    perfiles:semestre_actual(Perfil, Semestre),
+    plan:semestre_nominal(Curso, Semestre).
 
 %% +15: habilita directamente una materia de un ano posterior.
 regla(Perfil, Curso, _, 15, requisito_de(Futuro)) :-

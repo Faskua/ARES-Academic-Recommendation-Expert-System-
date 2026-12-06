@@ -16,10 +16,10 @@ ARES recomienda qué materias cursar, en qué orden y con qué carga, a partir d
 
 El resultado es un motor declarativo con cinco capacidades:
 
-1. **Elegibilidad:** qué materias puede cursar un perfil en su cuatrimestre.
+1. **Elegibilidad:** qué materias puede cursar un perfil en su semestre.
 2. **Puntuación:** un ranking explicable de las materias elegibles.
 3. **Recomendación:** una selección que respeta la carga máxima.
-4. **Planificación:** un plan multsemestre hasta el egreso.
+4. **Planificación:** un plan multisemestre hasta el egreso.
 5. **Análisis:** recomendación de optativas por período y alertas de riesgo.
 
 Todo se ejecuta desde una CLI en SWI-Prolog y se valida con una suite PLUnit.
@@ -32,7 +32,7 @@ Todo se ejecuta desde una CLI en SWI-Prolog y se valida con una suite PLUnit.
 
 Construir un sistema experto que responda, para un estudiante concreto:
 
-- ¿Qué puedo cursar este cuatrimestre?
+- ¿Qué puedo cursar este semestre?
 - ¿Qué me conviene priorizar y por qué?
 - ¿Qué optativas elegir en cada período y qué área darle al Trabajo Especial?
 - ¿Cuándo voy a egresar y qué riesgos tengo?
@@ -66,7 +66,7 @@ Los supuestos están explicitados porque afectan las conclusiones del sistema.
 | Correlatividades reconstruidas | Las 24 relaciones `prerrequisito/2` se derivaron del orden del plan. **No son las oficiales.** |
 | Catálogo de optativas simulado | Las 27 optativas son plausibles y coherentes con las áreas, pero no son la oferta oficial de FaMAF. |
 | Créditos homogéneos | Todas las optativas otorgan 10 créditos. |
-| Períodos académicos | La fecha de egreso se expresa como `Año-Cuatrimestre`, no como fecha calendario. |
+| Períodos académicos | La fecha de egreso se expresa como `Año-Semestre`, no como fecha calendario. |
 | Aprobación completa | Una materia aprobada libera todos sus correlativos; no se modelan cursadas parciales ni finales pendientes. |
 | Perfiles de demostración | Ana, Adrian y Carla son casos de prueba, no estudiantes reales. |
 
@@ -109,7 +109,7 @@ La separación permite probar el motor sin pasar por el menú y reutilizar los m
 | `explicaciones` | `core/explicaciones.pl` | Razones en texto | `por_que/3`, `explicar/3` |
 | `selector_optativas` | `core/optativas.pl` | Una optativa recomendada por período | `recomendar_semestres/2`, `puntaje_contexto/4`, `periodos_carrera/1` |
 | `trabajo_especial` | `core/trabajo_especial.pl` | Área sugerida del Trabajo Especial | `area_trabajo_especial/2` |
-| `planificador` | `core/planificador.pl` | Plan multsemestre con backtracking | `plan_hasta_egreso/2`, `plan_cuatrimestre/3` |
+| `planificador` | `core/planificador.pl` | Plan multisemestre con backtracking | `plan_hasta_egreso/2`, `plan_semestre/3` |
 | `riesgo` | `core/riesgo.pl` | Fecha de egreso y alertas | `alertas/2`, `cuello_botella/1`, `fecha_egreso/2` |
 | `menu` | `ui/menu.pl` | CLI interactiva | `menu/0`, `opciones/1`, `ejecutar/1` |
 | `web` | `ui/web.pl` | Servidor HTTP y vistas HTML | `servidor/1`, `vista/4`, `vista_accion/4` |
@@ -144,7 +144,7 @@ plan ◄── optativas ◄── perfiles
 - **9 cupos de optativas**, uno por período desde 1-2 hasta 5-2.
 - **Trabajo Especial** anual, habilitado en 5.º año con 20 obligatorias aprobadas.
 
-Cada asignatura registra año, cuatrimestre, créditos, horas semanales, horas totales, área y dificultad (1 a 5). Esa información alimenta la elegibilidad, el puntaje y la planificación.
+Cada asignatura registra año, semestre, créditos, horas semanales, horas totales, área y dificultad (1 a 5). Esa información alimenta la elegibilidad, el puntaje y la planificación.
 
 ### 5.2 Optativas
 
@@ -171,7 +171,7 @@ secuencia coherente.
 
 ### 5.3 Perfiles
 
-| Perfil | Año/Cuat. | Situación | Promedio | Máx. créditos | Intereses | Objetivo |
+| Perfil | Año/Sem. | Situación | Promedio | Máx. créditos | Intereses | Objetivo |
 |---|---|---|---|---|---|---|
 | **Ana** | 5-1 | Al día; 23 obligatorias y 7 optativas aprobadas | 8.5 | 30 | IA | Especializarse |
 | **Adrian** | 3-1 | Recursa AED II; trabaja 30 hs/sem; 3 optativas aprobadas | 6.5 | 20 | Sistemas | Graduarse |
@@ -202,11 +202,11 @@ recomendación de los 9 cupos muestre tanto lo ya cursado como lo pendiente.
 Una obligatoria es elegible si:
 
 1. pertenece al plan y su año nominal no supera el año actual;
-2. se dicta en el cuatrimestre actual;
+2. se dicta en el semestre actual;
 3. no está aprobada ni en curso;
 4. todos sus prerrequisitos están aprobados.
 
-Una optativa es elegible si su oferta coincide con el cuatrimestre y sus prerrequisitos están aprobados. El Trabajo Especial requiere 5.º año y 20 obligatorias aprobadas.
+Una optativa es elegible si su oferta coincide con el semestre y sus prerrequisitos están aprobados. El Trabajo Especial requiere 5.º año y 20 obligatorias aprobadas.
 
 ### 6.3 Puntuación
 
@@ -216,7 +216,7 @@ Cada regla aporta puntos y una razón. El puntaje es la suma de las reglas aplic
 |---:|---|
 | +40 | Desbloquea 3 o más materias pendientes |
 | +25 | Desbloquea 1 o 2 materias pendientes |
-| +20 | Está en el año y cuatrimestre nominal |
+| +20 | Está en el año y semestre nominal |
 | +15 | Es prerrequisito directo de una materia de un año posterior |
 | +10 | Coincide con un interés del perfil |
 | +10 | Es liviana (dificultad ≤ 2) y la carga ya es exigente |
@@ -229,7 +229,7 @@ Ejemplos reales:
 ```text
 adrian/aed2 = 90
   +40 desbloquea 21 materias
-  +20 materia nominal (2.º año, 1.er cuatrimestre)
+  +20 materia nominal (2.º año, 1.er semestre)
   +15 requisito directo de ia
   −15 dificultad 4 con promedio 6.5
   +30 recursada
@@ -275,12 +275,12 @@ Ana ya cursó 7 optativas (de 1-2 a 4-2) y la recomendación cierra con
 **IA**: se pondera el área de las 9 optativas de referencia (aprobadas y
 recomendadas), con un extra si coincide con sus intereses.
 
-### 6.6 Planificador multsemestre
+### 6.6 Planificador multisemestre
 
 El planificador mantiene un estado simulado:
 
 ```prolog
-estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, Te)
+estado(Anio, Semestre, Aprobadas, Cursando, Optativas, Te)
 ```
 
 En cada período:
@@ -289,7 +289,7 @@ En cada período:
 2. detecta si egresó (sin obligatorias pendientes, 9 optativas y TE);
 3. selecciona obligatorias elegibles por puntaje hasta el tope;
 4. agrega como máximo una optativa si queda carga;
-5. avanza al cuatrimestre siguiente.
+5. avanza al semestre siguiente.
 
 La optativa es un **punto de retroceso**: si la elección no permite cerrar el plan, Prolog prueba la siguiente. Un límite de 30 períodos evita la explosión combinatoria. El plan se devuelve como:
 
@@ -464,7 +464,7 @@ anual(5, [trabajo_especial], 0)
 
 Los perfiles atrasados necesitan 6 optativas nuevas, una por período, por lo
 que el egreso se corre hasta 9-1. El planificador no puede adelantar más de una
-optativa por cuatrimestre: ese es el costo de mantener el cupo nominal.
+optativa por semestre: ese es el costo de mantener el cupo nominal.
 
 ### 9.3 Alertas
 
@@ -503,18 +503,18 @@ cadena `IA-01 → IA-02`.
 1. **Correlatividades no oficiales.** Fueron reconstruidas; un cambio en ellas altera todos los planes.
 2. **Catálogo de optativas simulado.** No representa la oferta real ni los cupos.
 3. **Selección greedy.** No garantiza el óptimo global, aunque el retroceso del planificador mitiga el problema.
-4. **Sin fechas calendario.** El egreso se expresa en cuatrimestres académicos.
+4. **Sin fechas calendario.** El egreso se expresa en semestres académicos.
 5. **Sin cursadas parciales.** No se modelan finales pendientes, desaprobados ni equivalencias.
 6. **Tres perfiles.** Los casos cubren situaciones distintas, pero no reemplazan una validación con estudiantes reales.
 7. **Estado global dinámico.** Los perfiles viven en el módulo `perfiles`; no hay concurrencia ni transacciones.
-8. **Un cupo de optativa por período.** El plan no permite adelantar dos optativas en un mismo cuatrimestre, aunque la carga lo permita; eso alarga el egreso de los perfiles atrasados.
+8. **Un cupo de optativa por período.** El plan no permite adelantar dos optativas en un mismo semestre, aunque la carga lo permita; eso alarga el egreso de los perfiles atrasados.
 
 ---
 
 ## 11. Trabajo futuro
 
 - Reemplazar las correlatividades por las oficiales de FaMAF.
-- Cargar la oferta real de optativas por cuatrimestre.
+- Cargar la oferta real de optativas por semestre.
 - Modelar finales pendientes y materias desaprobadas.
 - Incorporar fechas calendario y ventanas de inscripción.
 - Optimizar el planificador con búsqueda best-first o programación dinámica.
@@ -580,7 +580,7 @@ swipl run_tests.pl
 
 % Planificación
 ?- planificador:plan_hasta_egreso(ana, Plan).
-?- planificador:plan_cuatrimestre(ana, 5-1, Cursos).
+?- planificador:plan_semestre(ana, 5-1, Cursos).
 
 % Riesgo
 ?- riesgo:fecha_egreso(ana, Fecha).

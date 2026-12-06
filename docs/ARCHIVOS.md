@@ -174,10 +174,10 @@ datos/
 Hechos principales:
 
 ```prolog
-asignatura(Codigo, Nombre, Anio, Cuatrimestre, Creditos,
+asignatura(Codigo, Nombre, Anio, Semestre, Creditos,
            HorasSemana, HorasTotales, Area, Dificultad).
 prerrequisito(Curso, Requisito).
-cupo_optativa(Anio, Cuatrimestre, Cupo).
+cupo_optativa(Anio, Semestre, Cupo).
 requisito_trabajo_especial(20).
 ```
 
@@ -194,7 +194,7 @@ Números clave:
 Predicados derivados:
 
 - `area/2`, `dificultad/2`, `creditos/2`, `horas_semana/2`, `horas_totales/2`.
-- `anio_nominal/2`, `cuatrimestre_nominal/2`.
+- `anio_nominal/2`, `semestre_nominal/2`.
 - `obligatoria/1`: año ≥ 1 y distinto de `trabajo_especial`.
 - `es_trabajo_especial/1`.
 
@@ -212,7 +212,7 @@ optativa(Codigo, Nombre, Area, Dificultad, Oferta, Prerrequisitos).
 
 - 27 optativas distribuidas en ocho áreas: IA (4), Sistemas (6), Software (5),
   Teoría (5), Científica (4), Datos (1), Programación (1) y Matemática aplicada (1).
-- `Oferta` es `i` o `ii`: cuatrimestre en que se dicta.
+- `Oferta` es `i` o `ii`: semestre en que se dicta.
 - `creditos_optativa(10)` es el mismo para todas.
 - El catálogo está equilibrado para que los 9 períodos con cupo (`1-2` a `5-2`)
   tengan al menos tres candidatas; varias optativas se relajaron para permitir
@@ -233,7 +233,7 @@ Predicados derivados:
 Predicados dinámicos:
 
 ```prolog
-estudiante/1, anio_actual/2, cuatrimestre_actual/2,
+estudiante/1, anio_actual/2, semestre_actual/2,
 promedio/2, max_creditos/2, objetivo/2, interes/2,
 aprobo/2, cursa/2, recursa/2
 ```
@@ -313,17 +313,17 @@ Resultados: Ana 88.64 %, Adrian 40.34 %, Carla 37.50 %.
 
 ### `core/elegibilidad.pl` — módulo `elegibilidad`
 
-**Para qué sirve:** responder “¿qué puedo cursar este cuatrimestre?”.
+**Para qué sirve:** responder “¿qué puedo cursar este semestre?”.
 
 Obligatoria elegible si:
 
 1. `plan:obligatoria/1`;
 2. año nominal ≤ año actual;
-3. cuatrimestre nominal = cuatrimestre actual;
+3. semestre nominal = semestre actual;
 4. no aprobada ni en curso;
 5. prerrequisitos aprobados.
 
-Optativa elegible si: oferta `i`/`ii` según el cuatrimestre, prerrequisitos aprobados y no aprobada ni en curso. No hay filtro por año: una optativa temprana puede cursarse apenas sus requisitos estén aprobados.
+Optativa elegible si: oferta `i`/`ii` según el semestre, prerrequisitos aprobados y no aprobada ni en curso. No hay filtro por año: una optativa temprana puede cursarse apenas sus requisitos estén aprobados.
 
 Trabajo Especial: año ≥ 5 y 20 obligatorias aprobadas.
 
@@ -347,7 +347,7 @@ El puntaje es la **suma** de todas las reglas aplicables:
 | Puntos | Regla |
 |---:|---|
 | +40 / +25 | Desbloquea 3+ / 1–2 pendientes |
-| +20 | Año y cuatrimestre nominal |
+| +20 | Año y semestre nominal |
 | +15 | Requisito directo de materia futura |
 | +10 | Afinidad con intereses |
 | +10 | Liviana con carga exigente |
@@ -407,7 +407,7 @@ explicar(Perfil, Curso, Texto).
 ```prolog
 periodos_carrera(Periodos).
 recomendar_semestres(Perfil, Recomendaciones).
-candidatas_periodo(Perfil, Cuatrimestre, Aprobadas, Candidatas).
+candidatas_periodo(Perfil, Semestre, Aprobadas, Candidatas).
 optativas_elegibles(Perfil, Optativas).
 puntaje_optativa(Perfil, Optativa, Puntos).
 puntaje_contexto(Perfil, Optativa, Aprobadas, Puntos).
@@ -452,13 +452,13 @@ Solo aplica si `elegibilidad:puede_trabajo_especial/1` es cierto. Para Ana da `i
 
 ```prolog
 plan_hasta_egreso(Perfil, Plan).
-plan_cuatrimestre(Perfil, Anio-Cuatrimestre, Cursos).
+plan_semestre(Perfil, Anio-Semestre, Cursos).
 ```
 
 Estado simulado:
 
 ```prolog
-estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, Te)
+estado(Anio, Semestre, Aprobadas, Cursando, Optativas, Te)
 ```
 
 Formato del plan:
@@ -474,7 +474,7 @@ Bucle `planificar/5`:
 2. si ya egresó, devuelve `[]`;
 3. selecciona obligatorias por puntaje hasta el tope;
 4. agrega una optativa si queda carga;
-5. avanza al siguiente cuatrimestre.
+5. avanza al siguiente semestre.
 
 Dos puntos clave:
 
@@ -493,7 +493,7 @@ Resultados: Ana 5-2, Adrian 9-1, Carla 9-1.
 
 ```prolog
 cuello_botella(Curso).
-fecha_egreso(Perfil, Anio-Cuatrimestre).
+fecha_egreso(Perfil, Anio-Semestre).
 alertas(Perfil, Alertas).
 ```
 

@@ -1,4 +1,4 @@
-%% ARES - Pruebas del planificador multsemestre
+%% ARES - Pruebas del planificador multisemestre
 
 :- begin_tests(planificador).
 
@@ -13,12 +13,12 @@ test(ana_plan_completo) :-
               anual(5, [trabajo_especial], 0)
             ].
 
-test(plan_cuatrimestre_de_ana) :-
-    planificador:plan_cuatrimestre(ana, 5-1, Cursos),
+test(plan_semestre_de_ana) :-
+    planificador:plan_semestre(ana, 5-1, Cursos),
     Cursos == [is2, 'IA-01'].
 
-test(plan_cuatrimestre_inexistente, [fail]) :-
-    planificador:plan_cuatrimestre(ana, 9-1, _).
+test(plan_semestre_inexistente, [fail]) :-
+    planificador:plan_semestre(ana, 9-1, _).
 
 %% ---------------------------------------------------------------------------
 %% Todos los perfiles

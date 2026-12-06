@@ -4,7 +4,7 @@
 %% Las correlatividades fueron reconstruidas a partir del orden del plan.
 %% NO son las oficiales: ver Roadmap.md, seccion 10 (supuestos).
 %%
-%% asignatura(Codigo, Nombre, Anio, Cuatrimestre, Creditos,
+%% asignatura(Codigo, Nombre, Anio, Semestre, Creditos,
 %%            HorasSemana, HorasTotales, Area, Dificultad)
 
 :- module(plan, [
@@ -19,7 +19,7 @@
     horas_semana/2,
     horas_totales/2,
     anio_nominal/2,
-    cuatrimestre_nominal/2,
+    semestre_nominal/2,
     obligatoria/1,
     es_trabajo_especial/1
 ]).
@@ -143,8 +143,8 @@ horas_totales(Cod, Horas) :-
 anio_nominal(Cod, Anio) :-
     asignatura(Cod, _, Anio, _, _, _, _, _, _).
 
-cuatrimestre_nominal(Cod, Cuatrimestre) :-
-    asignatura(Cod, _, _, Cuatrimestre, _, _, _, _, _).
+semestre_nominal(Cod, Semestre) :-
+    asignatura(Cod, _, _, Semestre, _, _, _, _, _).
 
 %% Una obligatoria es toda materia del plan con año >= 1, excluyendo
 %% el Trabajo Especial (que se planifica aparte).

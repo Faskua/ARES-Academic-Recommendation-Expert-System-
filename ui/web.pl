@@ -102,7 +102,7 @@ acciones([
 
 accion_etiqueta(perfil, 'Perfil').
 accion_etiqueta(avance, 'Avance academico').
-accion_etiqueta(recomendacion, 'Recomendacion del cuatrimestre').
+accion_etiqueta(recomendacion, 'Recomendacion del semestre').
 accion_etiqueta(optativas, 'Optativas por semestre').
 accion_etiqueta(explicacion, 'Explicar una materia').
 accion_etiqueta(alertas, 'Alertas y egreso').
@@ -162,14 +162,14 @@ html_contenido(Atom, Atom).
 
 vista_accion(perfil, Perfil, _, Contenido) :-
     perfiles:anio_actual(Perfil, Anio),
-    perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
+    perfiles:semestre_actual(Perfil, Semestre),
     perfiles:promedio(Perfil, Promedio),
     perfiles:max_creditos(Perfil, Maximo),
     perfiles:objetivo(Perfil, Objetivo),
     findall(Interes, perfiles:interes(Perfil, Interes), Intereses),
     formato:lista(Intereses, InteresesTexto),
     formato:creditos(Maximo, MaximoTexto),
-    formato_fecha(Anio-Cuatrimestre, Ubicacion),
+    formato_fecha(Anio-Semestre, Ubicacion),
     pares_tabla([
         'Perfil'-Perfil,
         'Ubicacion'-Ubicacion,
@@ -211,7 +211,7 @@ vista_accion(recomendacion, Perfil, _, Contenido) :-
             Filas),
     tabla_html(['Materia', 'Puntaje', 'Creditos'], Filas, Tabla),
     formato:creditos(Creditos, CreditosTexto),
-    Contenido = seccion('Recomendacion del cuatrimestre', [
+    Contenido = seccion('Recomendacion del semestre', [
         Tabla,
         p([class=destacado], ['Total: ', CreditosTexto])
     ]).
@@ -219,9 +219,9 @@ vista_accion(recomendacion, Perfil, _, Contenido) :-
 vista_accion(optativas, Perfil, _, Contenido) :-
     selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
     findall([Periodo, Optativa, Nombre, Area, Puntaje, Estado],
-            ( member(optativa_periodo(Anio, Cuatrimestre, Codigo,
+            ( member(optativa_periodo(Anio, Semestre, Codigo,
                                       Puntaje, _), Recomendaciones),
-              formato_fecha(Anio-Cuatrimestre, Periodo),
+              formato_fecha(Anio-Semestre, Periodo),
               fila_optativa(Perfil, Codigo, Optativa, Nombre, Area, Estado)
             ),
             Filas),
@@ -344,8 +344,8 @@ alerta_clase(riesgo_atraso(_), alerta).
 alerta_clase(sobrecarga(_, _), alerta).
 alerta_clase(_, aviso).
 
-formato_fecha(Anio-Cuatrimestre, Texto) :-
-    format(atom(Texto), '~w-~w', [Anio, Cuatrimestre]).
+formato_fecha(Anio-Semestre, Texto) :-
+    format(atom(Texto), '~w-~w', [Anio, Semestre]).
 
 nombre_curso(Curso, Nombre) :-
     (   plan:asignatura(Curso, Nombre, _, _, _, _, _, _, _)
@@ -355,8 +355,8 @@ nombre_curso(Curso, Nombre) :-
     ;   Nombre = Curso
     ).
 
-fila_plan(periodo(Anio, Cuatrimestre, Cursos, Creditos), [Fecha, Materias, Creditos]) :-
-    formato_fecha(Anio-Cuatrimestre, Fecha),
+fila_plan(periodo(Anio, Semestre, Cursos, Creditos), [Fecha, Materias, Creditos]) :-
+    formato_fecha(Anio-Semestre, Fecha),
     atomic_list_concat(Cursos, ', ', Materias).
 fila_plan(anual(Anio, Cursos, Creditos), [Fecha, Materias, Creditos]) :-
     atom_concat(Anio, ' (anual)', Fecha),

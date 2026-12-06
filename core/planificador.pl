@@ -1,13 +1,13 @@
-%% ARES - Planificador multsemestre
+%% ARES - Planificador multisemestre
 %%
 %% Proyecta el avance de un perfil hasta el egreso. El estado simulado
-%% guarda anio, cuatrimestre, materias aprobadas, materias en curso,
+%% guarda anio, semestre, materias aprobadas, materias en curso,
 %% cantidad de optativas y situacion del Trabajo Especial:
 %%
-%%   estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, Te)
+%%   estado(Anio, Semestre, Aprobadas, Cursando, Optativas, Te)
 %%
 %%   plan_hasta_egreso(Perfil, Plan)
-%%   plan_cuatrimestre(Perfil, Anio-Cuatrimestre, Cursos)
+%%   plan_semestre(Perfil, Anio-Semestre, Cursos)
 %%
 %% El plan es una lista de periodos:
 %%
@@ -17,14 +17,14 @@
 %%
 %%   anual(5, [trabajo_especial], 0)
 %%
-%% En cada cuatrimestre se priorizan las obligatorias por puntaje y se
+%% En cada semestre se priorizan las obligatorias por puntaje y se
 %% completa la carga con una optativa como maximo, hasta completar los
 %% 9 cupos del plan. Si una eleccion no permite cerrar el plan, Prolog
 %% retrocede y prueba otra optativa.
 
 :- module(planificador, [
     plan_hasta_egreso/2,
-    plan_cuatrimestre/3
+    plan_semestre/3
 ]).
 
 :- use_module(library(lists)).
@@ -35,9 +35,9 @@ max_periodos(30).
 %% Estado inicial
 %% ---------------------------------------------------------------------------
 
-estado_inicial(Perfil, estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, Te)) :-
+estado_inicial(Perfil, estado(Anio, Semestre, Aprobadas, Cursando, Optativas, Te)) :-
     perfiles:anio_actual(Perfil, Anio),
-    perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
+    perfiles:semestre_actual(Perfil, Semestre),
     findall(Curso, perfiles:aprobo(Perfil, Curso), Aprobadas0),
     sort(Aprobadas0, Aprobadas),
     findall(Curso, perfiles:cursa(Perfil, Curso), Cursando0),
@@ -58,9 +58,9 @@ plan_hasta_egreso(Perfil, Plan) :-
     once(planificar(Perfil, Estado, Limite, Periodos, EstadoFinal)),
     agregar_trabajo_especial(EstadoFinal, Periodos, Plan).
 
-plan_cuatrimestre(Perfil, Anio-Cuatrimestre, Cursos) :-
+plan_semestre(Perfil, Anio-Semestre, Cursos) :-
     plan_hasta_egreso(Perfil, Plan),
-    once(member(periodo(Anio, Cuatrimestre, Cursos, _), Plan)).
+    once(member(periodo(Anio, Semestre, Cursos, _), Plan)).
 
 agregar_trabajo_especial(estado(_, _, _, _, _, anual(Anio)), Periodos, Plan) :-
     !,
@@ -78,22 +78,22 @@ planificar(Perfil, Estado0, Limite, Plan, EstadoFinal) :-
         EstadoFinal = Estado
     ;   Limite > 0,
         Limite1 is Limite - 1,
-        Estado = estado(Anio, Cuatrimestre, _, _, _, _),
+        Estado = estado(Anio, Semestre, _, _, _, _),
         seleccionar_carga(Perfil, Estado, Seleccion, Creditos),
         avanzar_estado(Estado, Seleccion, Estado1),
         planificar(Perfil, Estado1, Limite1, Resto, EstadoFinal),
         (   Seleccion == []
         ->  Plan = Resto
-        ;   Plan = [periodo(Anio, Cuatrimestre, Seleccion, Creditos)|Resto]
+        ;   Plan = [periodo(Anio, Semestre, Seleccion, Creditos)|Resto]
         )
     ).
 
-preparar_trabajo_especial(estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, no),
+preparar_trabajo_especial(estado(Anio, Semestre, Aprobadas, Cursando, Optativas, no),
                           Estado1) :-
     !,
     (   puede_trabajo_especial(Anio, Aprobadas)
-    ->  Estado1 = estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, anual(Anio))
-    ;   Estado1 = estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, no)
+    ->  Estado1 = estado(Anio, Semestre, Aprobadas, Cursando, Optativas, anual(Anio))
+    ;   Estado1 = estado(Anio, Semestre, Aprobadas, Cursando, Optativas, no)
     ).
 preparar_trabajo_especial(Estado, Estado).
 
@@ -112,18 +112,18 @@ egresado(estado(_, _, Aprobadas, _, Optativas, Te)) :-
 sin_obligatorias_pendientes(Aprobadas) :-
     forall(plan:obligatoria(Curso), memberchk(Curso, Aprobadas)).
 
-avanzar_estado(estado(Anio, Cuatrimestre, Aprobadas, Cursando, Optativas, Te),
+avanzar_estado(estado(Anio, Semestre, Aprobadas, Cursando, Optativas, Te),
                Seleccion,
-               estado(Anio1, Cuatrimestre1, Aprobadas1, [], Optativas1, Te)) :-
+               estado(Anio1, Semestre1, Aprobadas1, [], Optativas1, Te)) :-
     append(Cursando, Seleccion, Nuevas),
     append(Aprobadas, Nuevas, Todas),
     sort(Todas, Aprobadas1),
     contar_optativas(Nuevas, NuevasOptativas),
     Optativas1 is Optativas + NuevasOptativas,
-    siguiente_cuatrimestre(Anio, Cuatrimestre, Anio1, Cuatrimestre1).
+    siguiente_semestre(Anio, Semestre, Anio1, Semestre1).
 
-siguiente_cuatrimestre(Anio, 1, Anio, 2).
-siguiente_cuatrimestre(Anio, 2, Anio1, 1) :-
+siguiente_semestre(Anio, 1, Anio, 2).
+siguiente_semestre(Anio, 2, Anio1, 1) :-
     Anio1 is Anio + 1.
 
 contar_optativas(Cursos, Total) :-
@@ -135,7 +135,7 @@ contar_optativas(Cursos, Total) :-
     length(Optativas, Total).
 
 %% ---------------------------------------------------------------------------
-%% Carga del cuatrimestre
+%% Carga del semestre
 %% ---------------------------------------------------------------------------
 
 seleccionar_carga(Perfil, Estado, Seleccion, Creditos) :-
@@ -160,11 +160,11 @@ seleccionar_carga(Perfil, Estado, Seleccion, Creditos) :-
 candidatos_obligatorias(Estado, Candidatos) :-
     findall(Curso, elegible_obligatoria(Estado, Curso), Candidatos).
 
-elegible_obligatoria(estado(Anio, Cuatrimestre, Aprobadas, Cursando, _, _), Curso) :-
+elegible_obligatoria(estado(Anio, Semestre, Aprobadas, Cursando, _, _), Curso) :-
     plan:obligatoria(Curso),
     plan:anio_nominal(Curso, AnioNominal),
     AnioNominal =< Anio,
-    plan:cuatrimestre_nominal(Curso, Cuatrimestre),
+    plan:semestre_nominal(Curso, Semestre),
     \+ memberchk(Curso, Aprobadas),
     \+ memberchk(Curso, Cursando),
     prerrequisitos_ok(Aprobadas, Curso).
@@ -194,8 +194,8 @@ seleccionar_hasta_estado(Perfil, Estado, Candidatos, Usados, Max, Seleccion) :-
 %% La eleccion de optativa deja un punto de retroceso: si el plan no
 %% cierra, se prueba la siguiente mejor.
 optativa_candidata(Perfil, Estado, Disponible, Optativa) :-
-    Estado = estado(_, Cuatrimestre, Aprobadas, Cursando, _, _),
-    selector_optativas:candidatas_periodo(Perfil, Cuatrimestre, Aprobadas,
+    Estado = estado(_, Semestre, Aprobadas, Cursando, _, _),
+    selector_optativas:candidatas_periodo(Perfil, Semestre, Aprobadas,
                                           Candidatas),
     member(_-Optativa, Candidatas),
     \+ memberchk(Optativa, Cursando),
@@ -227,10 +227,10 @@ regla_estado(_, estado(_, _, Aprobadas, Cursando, _, _), Curso, _, Puntos) :-
     ;   Puntos = 25
     ).
 
-regla_estado(_, estado(Anio, Cuatrimestre, _, _, _, _), Curso, _, 20) :-
+regla_estado(_, estado(Anio, Semestre, _, _, _, _), Curso, _, 20) :-
     plan:anio_nominal(Curso, AnioNominal),
     AnioNominal =< Anio,
-    plan:cuatrimestre_nominal(Curso, Cuatrimestre).
+    plan:semestre_nominal(Curso, Semestre).
 
 regla_estado(_, estado(Anio, _, _, _, _, _), Curso, _, 15) :-
     findall(Futuro,

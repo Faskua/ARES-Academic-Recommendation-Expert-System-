@@ -24,7 +24,7 @@
 opciones([
     perfil-'Ver datos del perfil',
     avance-'Ver avance academico',
-    recomendacion-'Recomendar materias del cuatrimestre',
+    recomendacion-'Recomendar materias del semestre',
     optativas-'Recomendar optativas por semestre',
     explicacion-'Explicar una materia',
     alertas-'Ver alertas y fecha de egreso',
@@ -102,14 +102,14 @@ con_perfil(Objetivo) :-
 
 mostrar_perfil(Perfil) :-
     perfiles:anio_actual(Perfil, Anio),
-    perfiles:cuatrimestre_actual(Perfil, Cuatrimestre),
+    perfiles:semestre_actual(Perfil, Semestre),
     perfiles:promedio(Perfil, Promedio),
     perfiles:max_creditos(Perfil, Maximo),
     findall(Interes, perfiles:interes(Perfil, Interes), Intereses),
     formato:lista(Intereses, InteresesTexto),
     formato:creditos(Maximo, MaximoTexto),
-    format('~nPerfil ~w: ano ~w, cuatrimestre ~w~n',
-           [Perfil, Anio, Cuatrimestre]),
+    format('~nPerfil ~w: ano ~w, semestre ~w~n',
+           [Perfil, Anio, Semestre]),
     format('Promedio: ~w~n', [Promedio]),
     format('Carga maxima: ~w~n', [MaximoTexto]),
     format('Intereses: ~w~n', [InteresesTexto]).
@@ -139,9 +139,9 @@ mostrar_recomendacion(Perfil) :-
 mostrar_optativas(Perfil) :-
     selector_optativas:recomendar_semestres(Perfil, Recomendaciones),
     findall([Periodo, Optativa, Nombre, Area, Puntaje, Estado],
-            ( member(optativa_periodo(Anio, Cuatrimestre, Codigo,
+            ( member(optativa_periodo(Anio, Semestre, Codigo,
                                       Puntaje, _), Recomendaciones),
-              formato_fecha(Anio-Cuatrimestre, Periodo),
+              formato_fecha(Anio-Semestre, Periodo),
               fila_optativa(Perfil, Codigo, Optativa, Nombre, Area, Estado)
             ),
             Filas),
@@ -216,8 +216,8 @@ alerta_texto(conflicto_oferta(Curso), Texto) :-
 alerta_texto(Alerta, Texto) :-
     format(atom(Texto), '~w', [Alerta]).
 
-formato_fecha(Anio-Cuatrimestre, Texto) :-
-    format(atom(Texto), '~w-~w', [Anio, Cuatrimestre]).
+formato_fecha(Anio-Semestre, Texto) :-
+    format(atom(Texto), '~w-~w', [Anio, Semestre]).
 
 nombre_curso(Curso, Nombre) :-
     (   plan:asignatura(Curso, Nombre, _, _, _, _, _, _, _)
