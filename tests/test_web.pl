@@ -103,7 +103,7 @@ test(tabla_tiene_encabezado_y_filas) :-
 test(css_embebido) :-
     web:css(Estilo),
     contiene(Estilo, '.tabla'),
-    contiene(Estilo, '#2563eb'),
+    contiene(Estilo, '#5f6f3a'),
     contiene(Estilo, '@media').
 
 :- end_tests(web).
