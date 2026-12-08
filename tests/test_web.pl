@@ -104,6 +104,7 @@ test(css_embebido) :-
     web:css(Estilo),
     contiene(Estilo, '.tabla'),
     contiene(Estilo, '#5f6f3a'),
+    contiene(Estilo, '#7a5c43'),
     contiene(Estilo, '@media').
 
 :- end_tests(web).
