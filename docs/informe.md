@@ -5,7 +5,7 @@ Sistema experto en Prolog para recomendar asignaturas y planificar el avance aca
 
 - **Plan base:** 29 espacios curriculares (`PlanEstudio.md`).
 - **Implementación:** SWI-Prolog 10.1.20.
-- **Estado:** proyecto completo (fases 0 a 5); 160 pruebas PLUnit en verde.
+- **Estado:** proyecto completo (fases 0 a 5); 168 pruebas PLUnit en verde.
 - **Fecha:** noviembre de 2026.
 
 ---
@@ -106,7 +106,7 @@ La separación permite probar el motor sin pasar por el menú y reutilizar los m
 | `elegibilidad` | `core/elegibilidad.pl` | Qué se puede cursar | `elegible/2`, `elegible_optativa/2`, `puede_trabajo_especial/1` |
 | `puntuacion` | `core/puntuacion.pl` | Reglas de puntaje y detalle | `puntaje/3`, `detalle/3`, `regla/5` |
 | `recomendador` | `core/recomendador.pl` | Ranking y selección greedy | `recomendar/3`, `seleccionar_hasta/3` |
-| `explicaciones` | `core/explicaciones.pl` | Razones en texto | `por_que/3`, `explicar/3` |
+| `explicaciones` | `core/explicaciones.pl` | Razones en texto y estado de la materia | `por_que/3`, `estado_materia/3`, `explicar/3` |
 | `selector_optativas` | `core/optativas.pl` | Una optativa recomendada por período | `recomendar_semestres/2`, `puntaje_contexto/4`, `periodos_carrera/1` |
 | `trabajo_especial` | `core/trabajo_especial.pl` | Área sugerida del Trabajo Especial | `area_trabajo_especial/2` |
 | `planificador` | `core/planificador.pl` | Plan multisemestre con backtracking | `plan_hasta_egreso/2`, `plan_semestre/3` |
@@ -360,14 +360,14 @@ swipl run_tests.pl
 
 ### 8.2 Cobertura
 
-**160 pruebas en verde**, sin warnings:
+**168 pruebas en verde**, sin warnings:
 
 | Unidad | Pruebas |
 |---|---:|
 | `avance` | 16 |
 | `elegibilidad` | 15 |
-| `explicaciones` | 9 |
-| `formato` | 7 |
+| `explicaciones` | 12 |
+| `formato` | 10 |
 | `grafo` | 11 |
 | `menu` | 2 |
 | `persistencia` | 6 |
@@ -377,8 +377,8 @@ swipl run_tests.pl
 | `riesgo` | 14 |
 | `selector_optativas` | 16 |
 | `trabajo_especial` | 6 |
-| `web` | 15 |
-| **Total** | **160** |
+| `web` | 17 |
+| **Total** | **168** |
 
 Las pruebas cubren:
 
@@ -400,7 +400,7 @@ Al revisar la suite se detectaron dos defectos de las propias pruebas:
 Ambos se corrigieron. La suite pasó de 150 a 151 pruebas. Luego se sumaron la
 interfaz web y el rediseño de optativas. Al eliminar *what-if* y reemplazar el
 par de optativas por la recomendación de 9 períodos, la suite quedó en
-**160 pruebas actuales**.
+**168 pruebas actuales**.
 
 ---
 
@@ -535,7 +535,7 @@ El valor principal no está en una única recomendación, sino en el conjunto:
 - una recomendación de optativas por período,
 - y alertas que anticipan problemas.
 
-La suite de 160 pruebas, la validación del grafo y las dos interfaces (CLI y web) dan una base sólida para defender el diseño y para extenderlo con datos oficiales.
+La suite de 168 pruebas, la validación del grafo y las dos interfaces (CLI y web) dan una base sólida para defender el diseño y para extenderlo con datos oficiales.
 
 ---
 

@@ -196,7 +196,7 @@ Carla: 15 alertas.
 
 ## 11. Pruebas y resultados
 
-**160 pruebas PLUnit en verde.**
+**168 pruebas PLUnit en verde.**
 
 | Área | Pruebas |
 |---|---:|
@@ -206,8 +206,8 @@ Carla: 15 alertas.
 | Grafo | 11 |
 | Planificador | 9 |
 | Riesgo | 14 |
-| Resto | 55 |
-| **Total** | **160** |
+| Resto | 63 |
+| **Total** | **168** |
 
 Validación del grafo: **0 errores** sobre 54 cursos.
 

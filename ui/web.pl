@@ -232,17 +232,24 @@ vista_accion(optativas, Perfil, _, Contenido) :-
 vista_accion(explicacion, _, '', aviso(info, 'Elegi una materia',
     'Escribi un codigo como aed2 en el campo "Materia" y volve a consultar.')) :- !.
 vista_accion(explicacion, Perfil, Curso, Contenido) :-
+    explicaciones:estado_materia(Perfil, Curso, Estado),
+    formato:texto_estado(Estado, EstadoTexto),
     explicaciones:por_que(Perfil, Curso, Razones),
-    Razones \= [],
-    findall(li([], Texto),
-            ( member(Razon, Razones),
-              explicaciones:texto(Razon, Texto)
-            ),
-            Items),
+    (   Razones == []
+    ->  Detalle = [p([], ['No hay razones de puntaje para esta materia.'])]
+    ;   findall(li([], Texto),
+                ( member(Razon, Razones),
+                  explicaciones:texto(Razon, Texto)
+                ),
+                Items),
+        Detalle = [p([], ['Razones de puntaje:']),
+                   ul([class=razones], Items)]
+    ),
     format(atom(Titulo), 'Por que ~w', [Curso]),
     Contenido = seccion(Titulo, [
-        p([], ['Razones para ', Perfil, ':']),
-        ul([class=razones], Items)
+        p([], ['Perfil: ', Perfil]),
+        p([class=destacado], ['Estado: ', EstadoTexto])
+        | Detalle
     ]).
 
 vista_accion(alertas, Perfil, _, Contenido) :-

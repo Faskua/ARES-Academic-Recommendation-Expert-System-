@@ -22,6 +22,15 @@ test(lista_vacia) :-
     formato:lista([], Texto),
     Texto == ''.
 
+test(texto_estado_aprobada) :-
+    formato:texto_estado(aprobada, 'aprobada').
+
+test(texto_estado_no_aprobada) :-
+    formato:texto_estado(no_aprobada, 'no aprobada').
+
+test(texto_estado_desconocida) :-
+    formato:texto_estado(desconocida, 'materia desconocida').
+
 test(tabla_incluye_encabezado_y_filas) :-
     formato:tabla(['Materia', 'Puntaje'], [['aed2', 90]], Texto),
     split_string(Texto, "\n", "", Lineas),

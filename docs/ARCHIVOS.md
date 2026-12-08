@@ -2,7 +2,7 @@
 
 Esta guía explica **qué hace cada archivo del proyecto**, por qué existe y cómo se conecta con los demás. Está pensada para estudiar en orden, con el proyecto abierto al lado.
 
-- **Total de pruebas:** 160, todas en verde con `swipl run_tests.pl`.
+- **Total de pruebas:** 168, todas en verde con `swipl run_tests.pl`.
 - **Lenguaje:** SWI-Prolog 10.1.20.
 - **Convención:** `modulo:predicado/arity` indica que el predicado pertenece a otro módulo.
 
@@ -122,7 +122,7 @@ main :-
 
 - Descubre automáticamente los archivos `tests/test_*.pl`: no hay que registrar pruebas a mano.
 - `run_tests` es de PLUnit.
-- Resultado esperado: `All 160 tests passed`.
+- Resultado esperado: `All 168 tests passed`.
 
 ### `web.pl`
 
@@ -389,11 +389,13 @@ Es **greedy**: no busca la combinación óptima global, sino la mejor decisión 
 ```prolog
 por_que(Perfil, Curso, Razones).
 razon(Perfil, Curso, Razon).
+estado_materia(Perfil, Curso, Estado).
 texto(Razon, Texto).
 explicar(Perfil, Curso, Texto).
 ```
 
 - `razon/3` toma las razones de `puntuacion:detalle/3`.
+- `estado_materia/3` distingue si la materia está `aprobada`, `no_aprobada` o es `desconocida`.
 - `texto/2` tiene un clause por cada término: `desbloquea/2`, `afinidad/1`, `recursada/1`, etc.
 - `explicar/3` junta puntaje y frases en un solo texto.
 - `recortar/4` limita la lista de desbloqueadas a 5 para no saturar la salida.
@@ -620,8 +622,8 @@ Todos los archivos usan `:- begin_tests(nombre).` / `:- end_tests(nombre).`. El 
 |---|---|---:|---|
 | `test_avance.pl` | `avance` | 16 | Créditos (352 totales), items (35) y porcentajes de los 3 perfiles |
 | `test_elegibilidad.pl` | `elegibilidad` | 15 | Obligatorias, optativas, oferta, prerrequisitos y Trabajo Especial |
-| `test_explicaciones.pl` | `explicaciones` | 9 | Razones, texto de cada razón y explicación completa |
-| `test_formato.pl` | `formato` | 7 | Porcentaje, créditos, lista y tablas alineadas |
+| `test_explicaciones.pl` | `explicaciones` | 12 | Razones, estado de la materia, texto y explicación completa |
+| `test_formato.pl` | `formato` | 10 | Porcentaje, créditos, lista, estado y tablas alineadas |
 | `test_grafo.pl` | `grafo` | 11 | Validación, cierre transitivo, desbloqueo y ausencia de ciclos |
 | `test_menu.pl` | `menu` | 2 | Cantidad de opciones y que todas tengan descripción |
 | `test_optativas.pl` | `selector_optativas` | 16 | Períodos, candidatas, puntaje de contexto y secuencias por perfil |
@@ -631,8 +633,8 @@ Todos los archivos usan `:- begin_tests(nombre).` / `:- end_tests(nombre).`. El 
 | `test_recomendador.pl` | `recomendador` | 10 | Selecciones, orden, tope y subcandidatos |
 | `test_riesgo.pl` | `riesgo` | 14 | Cuellos, egreso, alertas por perfil y deduplicación |
 | `test_trabajo_especial.pl` | `trabajo_especial` | 6 | Área de Ana y fallos para Adrian y Carla |
-| `test_web.pl` | `web` | 15 | Vistas HTML, consultas válidas, rechazo de acciones y CSS |
-| **Total** | | **160** | |
+| `test_web.pl` | `web` | 17 | Vistas HTML, estado de la materia, consultas válidas, rechazo de acciones y CSS |
+| **Total** | | **168** | |
 
 Convenciones:
 
@@ -640,7 +642,7 @@ Convenciones:
 - `test(nombre, [cleanup(...)])` limpia archivos o estado después de la prueba.
 - `==` compara términos exactos; `=:=` compara números.
 
-**Dato histórico:** durante el cierre se corrigió un `\\+` en `test_optativas.pl` y un conflicto de importación en `test_formato.pl`. Por eso la suite pasó de 150 a 151 pruebas. Luego se sumaron la interfaz web y el rediseño de optativas; al retirar *what-if*, la suite quedó en **160 pruebas**.
+**Dato histórico:** durante el cierre se corrigió un `\\+` en `test_optativas.pl` y un conflicto de importación en `test_formato.pl`. Por eso la suite pasó de 150 a 151 pruebas. Luego se sumaron la interfaz web y el rediseño de optativas; al retirar *what-if*, la suite quedó en **168 pruebas**.
 
 ---
 
@@ -744,7 +746,7 @@ Probar:
 ```powershell
 swipl main.pl          # CLI
 swipl web.pl           # web en http://localhost:8080
-swipl run_tests.pl     # 160 pruebas
+swipl run_tests.pl     # 168 pruebas
 ```
 
 ### Ejercicios sugeridos

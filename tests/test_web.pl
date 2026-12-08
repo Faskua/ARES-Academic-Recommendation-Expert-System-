@@ -60,6 +60,17 @@ test(vista_explicacion_adrian) :-
     contiene(Html, 'Por que aed2'),
     contiene(Html, 'recursas').
 
+test(vista_explicacion_muestra_estado_aprobada) :-
+    web:vista(explicacion, ana, md1, Html),
+    contiene(Html, 'Estado:'),
+    contiene(Html, 'aprobada').
+
+test(vista_explicacion_muestra_estado_no_aprobada) :-
+    web:vista(explicacion, adrian, bd, Html),
+    contiene(Html, 'Estado:'),
+    contiene(Html, 'no aprobada'),
+    contiene(Html, 'No hay razones de puntaje').
+
 test(vista_explicacion_sin_curso) :-
     web:vista(explicacion, adrian, '', Html),
     contiene(Html, 'Elegi una materia').

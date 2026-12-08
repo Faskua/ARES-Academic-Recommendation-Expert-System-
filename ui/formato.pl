@@ -7,12 +7,14 @@
 %%   porcentaje(Valor, Texto)
 %%   creditos(Cantidad, Texto)
 %%   lista(Elementos, Texto)
+%%   texto_estado(Estado, Texto)
 
 :- module(formato, [
     tabla/3,
     porcentaje/2,
     creditos/2,
-    lista/2
+    lista/2,
+    texto_estado/2
 ]).
 
 :- use_module(library(lists)).
@@ -84,3 +86,7 @@ lista(Elementos, Texto) :-
     ->  Texto = ''
     ;   atomic_list_concat(Elementos, ', ', Texto)
     ).
+
+texto_estado(aprobada, 'aprobada').
+texto_estado(no_aprobada, 'no aprobada').
+texto_estado(desconocida, 'materia desconocida').

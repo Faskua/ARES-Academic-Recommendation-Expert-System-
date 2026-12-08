@@ -14,7 +14,7 @@
    swipl run_tests.pl
    ```
 
-   Debe terminar con `All 160 tests passed`.
+   Debe terminar con `All 168 tests passed`.
 
 3. Abrir la CLI con fuente grande:
 
@@ -110,6 +110,7 @@ Materia a explicar: is2.
 Salida esperada:
 
 ```text
+Estado: no aprobada.
 Por que is2 para ana:
   - esta en tu año y semestre nominal (año 5, semestre 1)
 ```
@@ -231,12 +232,12 @@ volver a planificar.
 **Mostrar la terminal con la suite:**
 
 ```text
-% All 160 tests passed
+% All 168 tests passed
 ```
 
 **Decir:**
 
-> El sistema está cubierto por 160 pruebas: elegibilidad, puntajes, planes, optativas por período, alertas, formato, persistencia e interfaz web. La validación del grafo detecta ciclos y referencias inválidas.
+> El sistema está cubierto por 168 pruebas: elegibilidad, puntajes, planes, optativas por período, alertas, formato, persistencia e interfaz web. La validación del grafo detecta ciclos y referencias inválidas.
 >
 > Todo lo que se vio por terminal también está disponible en una interfaz web minimalista: `swipl web.pl` y `http://localhost:8080`. La web usa los mismos módulos de `core/`, así que no hay dos motores distintos.
 >
@@ -292,7 +293,7 @@ No. Es greedy con retroceso sobre la optativa y un límite de períodos. Busca u
 Se ajustan los hechos del perfil (o se carga otro guardado) y se vuelve a planificar. El sistema no simula escenarios hipotéticos en vivo; esa funcionalidad se retiró para concentrar el diseño en las 9 optativas.
 
 **¿Cómo se prueba?**
-Con 160 pruebas PLUnit, más la validación del grafo. Los casos incluyen los tres perfiles, planes y condiciones de borde.
+Con 168 pruebas PLUnit, más la validación del grafo. Los casos incluyen los tres perfiles, planes y condiciones de borde.
 
 **¿Se puede usar con datos reales?**
 Sí, reemplazando el plan y el catálogo de optativas. La arquitectura separa conocimiento de inferencia para facilitarlo.

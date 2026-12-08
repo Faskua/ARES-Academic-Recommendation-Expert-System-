@@ -18,6 +18,7 @@
 :- module(explicaciones, [
     por_que/3,
     razon/3,
+    estado_materia/3,
     explicar/3,
     texto/2
 ]).
@@ -32,6 +33,27 @@ por_que(Perfil, Curso, Razones) :-
 razon(Perfil, Curso, Razon) :-
     puntuacion:detalle(Perfil, Curso, Detalle),
     member(_-Razon, Detalle).
+
+%% ---------------------------------------------------------------------------
+%% Estado de la materia en el perfil
+%% ---------------------------------------------------------------------------
+%%
+%%   aprobada    : el perfil ya la aprobo.
+%%   no_aprobada : existe en el plan o en el catalogo y el perfil no la aprobo.
+%%   desconocida : no es una materia del plan ni una optativa del catalogo.
+
+estado_materia(Perfil, Curso, aprobada) :-
+    perfiles:aprobo(Perfil, Curso),
+    !.
+estado_materia(_, Curso, no_aprobada) :-
+    materia_conocida(Curso),
+    !.
+estado_materia(_, _, desconocida).
+
+materia_conocida(Curso) :-
+    plan:asignatura(Curso, _, _, _, _, _, _, _, _).
+materia_conocida(Curso) :-
+    optativas:es_optativa(Curso).
 
 %% ---------------------------------------------------------------------------
 %% Texto de cada razon

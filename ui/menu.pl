@@ -161,18 +161,17 @@ mostrar_explicacion(Perfil) :-
     write('Materia a explicar: '),
     flush_output,
     read(Curso),
+    explicaciones:estado_materia(Perfil, Curso, Estado),
+    formato:texto_estado(Estado, EstadoTexto),
+    format('~nEstado: ~w.~n', [EstadoTexto]),
     (   explicaciones:por_que(Perfil, Curso, Razones),
         Razones \= []
-    ->  (   perfiles:aprobo(Perfil, Curso)
-        ->  format('~nNota: ~w ya figura aprobada por ~w.~n', [Curso, Perfil])
-        ;   true
-        ),
-        format('~nPor que ~w para ~w:~n', [Curso, Perfil]),
+    ->  format('~nPor que ~w para ~w:~n', [Curso, Perfil]),
         forall(member(Razon, Razones),
                ( explicaciones:texto(Razon, Texto),
                  format('  - ~w~n', [Texto])
                ))
-    ;   format('~nNo hay informacion para ~w.~n', [Curso])
+    ;   format('~nNo hay razones de puntaje para ~w.~n', [Curso])
     ).
 
 mostrar_alertas(Perfil) :-

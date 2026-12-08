@@ -28,6 +28,19 @@ test(sin_razon_de_recursada, [fail]) :-
     explicaciones:razon(ana, is2, recursada(_)).
 
 %% ---------------------------------------------------------------------------
+%% Estado de la materia
+%% ---------------------------------------------------------------------------
+
+test(estado_aprobada) :-
+    explicaciones:estado_materia(ana, md1, aprobada).
+
+test(estado_no_aprobada) :-
+    explicaciones:estado_materia(adrian, bd, no_aprobada).
+
+test(estado_desconocida) :-
+    explicaciones:estado_materia(ana, no_existe, desconocida).
+
+%% ---------------------------------------------------------------------------
 %% Texto
 %% ---------------------------------------------------------------------------
 
