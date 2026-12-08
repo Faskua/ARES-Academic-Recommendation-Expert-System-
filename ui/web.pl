@@ -58,13 +58,13 @@ pagina(Request) :-
         [ div([class=contenedor], [
             header([], [
                 h1([], 'ARES'),
-                p([class=bajada], 'Recomendacion academica - FaMAF-UNC')
+                p([class=bajada], 'Recomendacion academica - Ciencias de la Computacion')
             ]),
             div([class=layout], [
                 nav([class=panel], [Formulario]),
                 main([class=resultado], [Contenido])
             ]),
-            footer([], 'Sistema experto en Prolog - Plan FaMAF-UNC')
+            footer([], 'Sistema experto en Prolog - Plan de estudios')
         ])
         ]).
 

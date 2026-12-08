@@ -12,7 +12,7 @@ Academic Recommendation Expert System
 
 Sistema experto en Prolog para recomendar asignaturas y planificar el avance académico.
 
-- FaMAF–UNC · Ciencias de la Computación
+- Ciencias de la Computación
 - Noviembre de 2026
 
 > Nota: incluir nombres de los integrantes y materia.

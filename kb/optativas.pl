@@ -1,6 +1,6 @@
 %% ARES - Catalogo de optativas (simulado y plausible)
 %%
-%% Las optativas NO son el listado oficial de FaMAF: se construyeron como
+%% Las optativas NO son un listado oficial: se construyeron como
 %% un catalogo coherente con las areas del plan. Ver Roadmap.md, seccion 10.
 %%
 %% optativa(Codigo, Nombre, Area, Dificultad, Oferta, Prerrequisitos)

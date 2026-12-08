@@ -3,7 +3,7 @@
 **Academic Recommendation Expert System**  
 Sistema experto en Prolog para recomendar asignaturas y planificar el avance académico de estudiantes de Ciencias de la Computación.
 
-- **Plan base:** FaMAF–UNC, 29 espacios curriculares (`PlanEstudio.md`).
+- **Plan base:** 29 espacios curriculares (`PlanEstudio.md`).
 - **Implementación:** SWI-Prolog 10.1.20.
 - **Estado:** proyecto completo (fases 0 a 5); 160 pruebas PLUnit en verde.
 - **Fecha:** noviembre de 2026.
@@ -41,7 +41,7 @@ Construir un sistema experto que responda, para un estudiante concreto:
 
 **Incluido:**
 
-- Plan de estudios FaMAF–UNC como base fija.
+- Plan de estudios como base fija.
 - Tres perfiles de demostración con situaciones distintas.
 - Catálogo simulado de 27 optativas.
 - Recomendación, explicaciones, planificación de 9 períodos, optativas por semestre y alertas.
@@ -64,7 +64,7 @@ Los supuestos están explicitados porque afectan las conclusiones del sistema.
 |---|---|
 | Plan fijo | La malla y la carga horaria provienen de `PlanEstudio.md`; ARES no crea materias nuevas. |
 | Correlatividades reconstruidas | Las 24 relaciones `prerrequisito/2` se derivaron del orden del plan. **No son las oficiales.** |
-| Catálogo de optativas simulado | Las 27 optativas son plausibles y coherentes con las áreas, pero no son la oferta oficial de FaMAF. |
+| Catálogo de optativas simulado | Las 27 optativas son plausibles y coherentes con las áreas del plan, pero no son la oferta oficial. |
 | Créditos homogéneos | Todas las optativas otorgan 10 créditos. |
 | Períodos académicos | La fecha de egreso se expresa como `Año-Semestre`, no como fecha calendario. |
 | Aprobación completa | Una materia aprobada libera todos sus correlativos; no se modelan cursadas parciales ni finales pendientes. |
@@ -513,7 +513,7 @@ cadena `IA-01 → IA-02`.
 
 ## 11. Trabajo futuro
 
-- Reemplazar las correlatividades por las oficiales de FaMAF.
+- Reemplazar las correlatividades por las oficiales.
 - Cargar la oferta real de optativas por semestre.
 - Modelar finales pendientes y materias desaprobadas.
 - Incorporar fechas calendario y ventanas de inscripción.
@@ -541,7 +541,7 @@ La suite de 160 pruebas, la validación del grafo y las dos interfaces (CLI y we
 
 ## 13. Referencias
 
-- `PlanEstudio.md` — plan de estudios FaMAF–UNC.
+- `PlanEstudio.md` — plan de estudios.
 - `Roadmap.md` — documento local de planificación y registro de decisiones (no versionado).
 - SWI-Prolog 10.x — <https://www.swi-prolog.org/>.
 - Documentación de PLUnit — <https://www.swi-prolog.org/pldoc/package/plunit.html>.

@@ -1,5 +1,5 @@
 %% ARES - Base de conocimiento del plan de estudios
-%% Fuente: PlanEstudio.md (FaMAF-UNC, 29 espacios curriculares)
+%% Fuente: PlanEstudio.md (29 espacios curriculares)
 %%
 %% Las correlatividades fueron reconstruidas a partir del orden del plan.
 %% NO son las oficiales: ver Roadmap.md, seccion 10 (supuestos).
